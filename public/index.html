@@ -1,0 +1,1142 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LibraryTrack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&family=Caveat:wght@500;600&display=swap">
+<style>
+/* Layout: left sidebar with section nav, one working area on the right; tables are the main surface, the reader's formular is a ruled card; login is a split with a shelf of book spines. */
+:root{
+  --bg:#e9e3d4; --surface:#fcfbf6; --surface-2:#f4f0e3; --fg:#1f1e1a; --muted:#625d4e; --line:#d3caae;
+  --accent:#24427f; --accent-fg:#ffffff; --accent-soft:#dde4f3;
+  --ok:#216a3b; --ok-soft:#dcefe2; --info:#27598f; --info-soft:#dde9f5;
+  --warn:#8f5700; --warn-soft:#f6e9cc; --bad:#a1332a; --bad-soft:#f7dedb;
+  --mute:#5c6663; --mute-soft:#e4e8e6;
+  --brand-bg:#1c2b4d; --brand-fg:#e8ecf6; --shadow:0 2px 4px rgba(10,25,20,.08),0 14px 36px rgba(10,25,20,.16);
+  --f-display:'Literata',Georgia,'Times New Roman',serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101513; --surface:#181f1c; --surface-2:#1e2723; --fg:#e4ebe8; --muted:#97a8a1; --line:#2c3833;
+  --accent:#5db899; --accent-fg:#06241b; --accent-soft:#1d3a31;
+  --ok:#7fd29a; --ok-soft:#1c3827; --info:#8dbcf0; --info-soft:#1b2f46;
+  --warn:#e6b25a; --warn-soft:#3f3014; --bad:#f0928a; --bad-soft:#47201d;
+  --mute:#9aa7a2; --mute-soft:#27302c; --brand-bg:#0c1f19; --brand-fg:#dcece5; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#101513; --surface:#181f1c; --surface-2:#1e2723; --fg:#e4ebe8; --muted:#97a8a1; --line:#2c3833;
+  --accent:#5db899; --accent-fg:#06241b; --accent-soft:#1d3a31;
+  --ok:#7fd29a; --ok-soft:#1c3827; --info:#8dbcf0; --info-soft:#1b2f46;
+  --warn:#e6b25a; --warn-soft:#3f3014; --bad:#f0928a; --bad-soft:#47201d;
+  --mute:#9aa7a2; --mute-soft:#27302c; --brand-bg:#0c1f19; --brand-fg:#dcece5; color-scheme:dark;}
+
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg) repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,100,60,.07) 27px 28px);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.5;margin:0}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.005em}
+h1{font-size:1.75rem;line-height:1.2} h2{font-size:1.2rem;line-height:1.3} h3{font-size:1rem}
+p{margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:.9em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sub-line{color:var(--muted);font-size:.85rem}
+.muted{color:var(--muted)}
+
+/* shell */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:32px;max-width:1440px;margin:0 auto;padding-block:20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.side{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:22px;max-height:calc(100dvh - 40px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:600;font-size:1.25rem;color:var(--fg);text-decoration:none}
+.logo{display:flex;align-items:flex-end;gap:2px;height:28px}
+.logo i{display:block;width:5px;background:var(--accent);border-radius:1px}
+.logo i:nth-child(1){height:17px}.logo i:nth-child(2){height:25px;opacity:.7}.logo i:nth-child(3){height:21px}
+.logo i:nth-child(4){height:26px;opacity:.5;transform:rotate(9deg);transform-origin:bottom left;margin-left:2px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{padding:8px 11px;border-radius:7px;color:var(--muted);font-weight:500;text-decoration:none;white-space:nowrap}
+.nav a:hover{background:var(--surface-2);color:var(--fg)}
+.nav a.active{background:var(--accent-soft);color:var(--accent)}
+.side-top .btn{white-space:nowrap}
+.side-top{display:flex;align-items:center;gap:10px;margin-bottom:-6px}
+.side-top .who{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-foot{margin-top:auto;display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line);font-size:.85rem}
+.side-foot .who{font-weight:600}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-align:left;font-weight:600}
+.linkbtn:hover{text-decoration:underline}
+.side-foot .linkbtn{font-weight:500;color:var(--muted)}
+main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;overflow-wrap:break-word}
+
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pagehead>div{min-width:0}
+.pagehead .sub-line{margin-top:4px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btnrow.end{justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-weight:500;cursor:pointer;line-height:1.2;text-decoration:none;color:var(--fg)}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{background:var(--accent);filter:brightness(1.1)}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--accent)}
+.btn.sm{padding:4px 10px;font-size:.85rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.panel{padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:grid;gap:2px;text-align:left;color:inherit;font:inherit}
+button.tile{cursor:pointer}
+button.tile:hover{background:var(--surface-2)}
+.tile .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.tile .val{font-family:var(--f-display);font-size:1.9rem;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .sub{font-size:.82rem;color:var(--muted)}
+.tile.attn{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.tile.attn .val{color:var(--bad)}
+.fundbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--mute-soft);gap:2px}
+.fundbar span{display:block;height:100%}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* toolbar & chips */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.toolbar .grow{flex:1 1 260px}
+.toolbar .field{min-width:0}
+.check{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--muted)}
+.check input{width:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:500}
+.chip b{font-variant-numeric:tabular-nums;margin-left:6px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"] b{color:var(--accent)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;cursor:pointer;color:var(--muted);font-weight:500;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface-2)}
+tr.wo-row{cursor:pointer;transition:background .12s,box-shadow .12s}
+tr.wo-row:hover td{background:var(--surface-2)}
+tr.wo-row.wo-selected td{background:var(--accent-soft)!important;color:var(--fg)}
+tr.wo-row.wo-selected td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+tr.wo-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.wo-mode{display:flex;gap:6px;flex-wrap:wrap}
+.wo-mode .chip{padding:7px 14px}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;background:var(--surface)}
+.count{color:var(--muted);font-size:.85rem;margin-bottom:8px}
+
+.badge{display:inline-flex;align-items:center;padding:1px 9px;border-radius:999px;font-size:.76rem;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.info{background:var(--info-soft);color:var(--info)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.mute{background:var(--mute-soft);color:var(--mute)}
+.late{color:var(--bad);font-weight:600}
+
+/* forms */
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.row>.field:only-child{grid-column:1/-1}
+.field{display:grid;gap:5px;min-width:0;align-content:start}
+.field>label,.field>span.l{font-weight:600;font-size:.85rem;line-height:1.35}
+/* Labels in paired fields reserve the same space so controls line up even when one label wraps. */
+.row>.field>label,.row>.field>span.l{min-height:2.7em;display:flex;align-items:flex-end}
+.field input,.field select{min-height:42px}
+.field textarea{min-height:88px}
+input,select,textarea{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+textarea{resize:vertical}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:var(--bad)}
+.err{color:var(--bad);font-size:.82rem}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.8rem}
+.alert{padding:10px 12px;border-radius:8px;font-size:.9rem}
+.alert.bad{background:var(--bad-soft);color:var(--bad)}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert ul{margin:0;padding-left:18px}
+.yrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.yrs input{text-align:center;font-family:var(--f-mono)}
+.wo-bar{position:sticky;bottom:12px;display:flex!important;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;box-shadow:var(--shadow);z-index:5}
+.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.picker{position:relative}
+.pick-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);z-index:20;max-height:270px;overflow:auto}
+.pick-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 12px;cursor:pointer}
+.pick-item:last-child{border-bottom:0}
+.pick-item:hover{background:var(--surface-2)}
+.pick-empty{padding:10px 12px;color:var(--muted)}
+.pick-sel{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface-2)}
+.pick-chip{min-width:0}
+
+/* formular: paper reader's card (front) + kraft ledger sheet (back) */
+.sheets{--paper:#fcfbf6;--ink:#1d1d1b;--rule:#3a3a36;--kraft:#dccfae;--kraft-ink:#3b3425;--kraft-rule:#6d6247;--pen:#1d3b8f;--red:#a1332a;
+  display:grid;grid-template-columns:minmax(320px,360px) minmax(0,1fr);gap:22px;align-items:start}
+.sheet{box-shadow:var(--shadow);border-radius:3px;position:relative}
+.sheet.front{background:var(--paper);color:var(--ink);padding:26px 28px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;font-family:var(--f-display)}
+.f-title{font-size:1.15rem;text-align:center;text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin:0 0 4px}
+.f-grid{display:grid;border:2px solid var(--rule)}
+.f-row{display:flex}
+.f-row+.f-row{border-top:2px solid var(--rule)}
+.f-row>*{min-width:0;height:40px;display:flex;align-items:center;justify-content:center;border-left:1.5px solid var(--rule)}
+.f-row>:first-child{border-left:0;flex:0 0 58px;font-size:1rem}
+.f-row .cell{flex:1 1 0;font-family:var(--f-mono);font-size:.95rem;font-weight:500;color:var(--pen)}
+.f-line{display:flex;align-items:flex-end;gap:8px;min-height:30px}
+.f-line .l{flex:none;font-size:.98rem;padding-bottom:2px}
+.f-line .v{flex:1;min-width:0;border-bottom:1.5px solid var(--rule);font-family:'Caveat','Segoe Script',cursive;font-size:1.35rem;line-height:1.1;color:var(--pen);padding:0 4px 1px;overflow-wrap:anywhere}
+.f-line.blank .v{min-height:1.4rem}
+.f-line.long{flex-wrap:wrap;gap:0}.f-line.long .l{flex:0 0 100%}.f-line.long .v{flex:1 1 100%}
+.f-sign{margin-top:6px}
+.f-sign .cap{font-family:var(--f-body);font-size:.68rem;text-align:center;padding-left:70px;margin-top:2px;color:#555}
+.f-stats{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.9rem;border-top:1.5px dashed var(--rule);padding-top:10px;font-family:var(--f-body)}
+.f-stats b{font-variant-numeric:tabular-nums}
+.f-stats .late{color:var(--red)}
+.f-stamp{position:absolute;right:18px;top:16px;transform:rotate(7deg);border:2px solid var(--red);color:var(--red);border-radius:4px;padding:1px 8px;font-family:var(--f-body);font-weight:600;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.sheet.sheet-back{background:var(--kraft);color:var(--kraft-ink);padding:18px 18px 20px;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:18px;background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(90,70,30,.035) 3px 4px)}
+.sheet-back h2{font-family:var(--f-display);font-size:.95rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sheet-back h2 span{font-size:.78rem;letter-spacing:0;text-transform:none;font-weight:500;opacity:.75}
+.ledger-wrap{overflow-x:auto}
+.ledger{width:100%;min-width:520px;border-collapse:collapse;border:2px solid var(--kraft-rule);font-family:var(--f-body)}
+.ledger th{background:transparent;color:var(--kraft-ink);font-family:var(--f-display);font-size:.7rem;text-transform:none;letter-spacing:0;font-weight:600;text-align:center;padding:6px 6px;border:1.5px solid var(--kraft-rule);white-space:normal;line-height:1.2}
+.ledger td{padding:0 8px;height:34px;border:1.5px solid var(--kraft-rule);border-top-width:1px;border-bottom-width:1px;vertical-align:middle;font-size:.85rem;line-height:1.2}
+.ledger tr.filled td{font-family:'Caveat','Segoe Script',cursive;font-size:1.12rem;color:var(--pen);height:auto;padding:5px 8px}
+.ledger td.n{text-align:center;width:34px;font-family:var(--f-mono);font-size:.75rem;color:var(--kraft-ink)}
+.ledger tr.filled td.n{font-family:var(--f-mono);font-size:.75rem;color:var(--kraft-ink)}
+.ledger td.inv{font-family:var(--f-mono);font-size:.8rem;white-space:nowrap}
+.ledger tr.filled td.inv{font-family:var(--f-mono);font-size:.8rem;color:var(--pen)}
+.ledger td.d{white-space:nowrap;text-align:center}
+.ledger .au{display:block;font-size:.95rem;opacity:.85}
+.ledger .mark{font-family:var(--f-body);font-size:.74rem;font-weight:600;display:block;line-height:1.2}
+.ledger tr.filled td .mark.late{color:var(--red)}
+.ledger tr.filled td .mark.okm{color:#2b5a32}
+.ledger .btn{background:transparent;border:1.5px solid var(--kraft-ink);color:var(--kraft-ink);font-family:var(--f-body);padding:2px 8px;border-radius:4px;cursor:pointer;font-size:.74rem;font-weight:600;margin-top:3px}
+.ledger .btn:hover{background:var(--kraft-ink);color:var(--kraft)}
+.sheets-actions{margin-bottom:-6px}
+@media (max-width:1000px){.sheets{grid-template-columns:minmax(0,1fr)}.sheet.front{max-width:520px}}
+@media print{.side,.btnrow,.back,.alert,.toast,.ledger .btn,.sheets-actions{display:none!important}.shell{display:block}.sheet{box-shadow:none}
+  .sheet-back section{break-inside:avoid;page-break-inside:avoid}.sheet-back h2{break-after:avoid;page-break-after:avoid}.ledger tr{break-inside:avoid}}
+.form-sub{font-size:.95rem;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+.back{display:inline-block;margin-bottom:-6px;text-decoration:none;font-weight:500}
+.loancard{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface-2);display:grid;gap:4px}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.summary{display:flex;gap:6px 22px;flex-wrap:wrap;color:var(--muted)}
+.summary b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* modal & toast */
+.overlay{position:fixed;inset:0;background:rgba(8,14,12,.58);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:50;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:12px;width:min(560px,100%);box-shadow:var(--shadow);margin-top:3vh}
+.modal.wide{width:min(900px,100%)}
+.modal>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal>header h2{min-width:0;overflow-wrap:anywhere}
+.modal-body{padding:20px;display:grid;gap:16px}
+.icon-btn{background:none;border:0;font-size:1.5rem;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:min(92vw,520px);transition:opacity .2s,transform .2s;z-index:60;font-weight:500}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--bad)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* login */
+.login-wrap{max-width:1080px;margin:0 auto;padding-block:20px;min-height:100dvh;display:grid;align-items:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.login{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);min-height:520px}
+.login-art{background:var(--brand-bg);color:var(--brand-fg);padding:34px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.login-art h2{font-size:1.6rem;max-width:16ch}
+.login-art p{opacity:.8;max-width:34ch}
+.shelf{display:flex;align-items:flex-end;gap:5px;height:170px;border-bottom:3px solid color-mix(in srgb,var(--brand-fg) 55%,transparent)}
+.shelf i{display:block;border-radius:2px 2px 0 0;width:var(--w);height:var(--h);background:color-mix(in srgb,var(--brand-fg) var(--o),transparent)}
+.shelf i.lean{transform:rotate(11deg);transform-origin:bottom left;margin-left:8px;margin-right:12px}
+.login-form{padding:40px;display:grid;align-content:center;gap:20px}
+.login-form .brand{margin-bottom:6px}
+
+@media (max-width:540px){
+  .row{grid-template-columns:minmax(0,1fr);gap:12px}
+  .row>.field:only-child{grid-column:auto}
+  .row>.field>label,.row>.field>span.l{min-height:0}
+  .modal>header{padding:14px 16px}
+  .modal-body{padding:16px;gap:14px}
+}
+@media (max-width:860px){
+  .pagehead,.toolbar{min-width:0}
+  .shell{grid-template-columns:minmax(0,1fr);gap:16px}
+  .side{position:static;max-height:none;gap:12px}
+  .nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .side-foot{margin-top:0;grid-auto-flow:column;justify-content:space-between;align-items:center}
+  .login{grid-template-columns:minmax(0,1fr)}
+  .login-art{padding:24px}
+  .shelf{height:110px}
+  .login-form{padding:24px}
+  h1{font-size:1.5rem}
+}
+@media (min-width:1200px){.shell{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}}
+/* guest (student) portal + row actions */
+.gshell{max-width:1100px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
+.gtop{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gtop .grow{flex:1}
+.gnav{display:flex;gap:4px;flex-wrap:wrap}
+.gnav a{padding:7px 13px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:600}
+.gnav a.active{background:var(--accent-soft);color:var(--accent)}
+.gmain{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0}
+.gbadge{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--info);background:var(--info-soft);padding:2px 9px;border-radius:999px}
+.gcard-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;max-width:520px}
+.gcard-form .field{flex:1 1 220px}
+.gcard-form input{font-size:1.05rem}
+.guest-link{display:grid;gap:8px;justify-items:start;padding:14px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px;margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.facts>div{display:grid;gap:2px;min-width:0}
+.facts dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.rowact{display:flex;gap:6px;flex-wrap:nowrap}
+.debt{border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line));background:var(--bad-soft);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.debt h2{color:var(--bad)}
+.debt ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.okbox{border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:12px 16px;font-weight:600}
+.tablewrap{max-height:72vh}
+.tablewrap thead th{position:sticky;top:0;z-index:1;background:var(--surface-2)}
+@media (max-width:860px){.gtop{gap:8px}.gcard-form{max-width:none}}
+@media print{.gtop,.gcard-form,.btnrow{display:none!important}}
+</style>
+
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const p=s.split('-').map(Number);return iso(new Date(p[0],p[1]-1,p[2]+n));};
+const fmtD=s=>s?s.split('-').reverse().join('.'):'—';
+const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const nowStamp=()=>{const d=new Date();return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());};
+const fmtDT=s=>{const p=s.split('T');return fmtD(p[0])+' '+p[1].slice(0,5);};
+const rub=n=>(n===null||n===''||n===undefined)?'—':Number(n).toLocaleString('ru-RU')+' ₽';
+const plural=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?f[2]:b>1&&b<5?f[1]:b===1?f[0]:f[2];};
+const badge=(c,t)=>'<span class="badge '+c+'">'+esc(t)+'</span>';
+
+let USER='Сотрудник библиотеки';
+const STATUSES=['В библиотеке','Выдан','Утерян','Списан'];
+const mem={f:{},rtab:'receipt',wo:new Set(),woMode:'writeoff',woDate:today(),rtoken:0,rf:{from:'',to:'',lit:'',sort:'id',reader:null}};
+let db;
+
+/* ---------- server API ---------- */
+function authed(){return mem.auth===true;}
+function setAuth(v){mem.auth=v;}
+async function api(method,url,body){
+  try{
+    const r=await fetch(url,{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    let d={};try{d=await r.json();}catch(e){}
+    if(r.status===401&&url!=='/api/login'&&url!=='/api/me'){setAuth(false);closeModal();$('#app').innerHTML='';renderLogin();return {ok:false,status:401,errors:['Сессия истекла. Войдите снова.'],fields:null};}
+    if(!r.ok)return {ok:false,status:r.status,errors:d.errors||[d.error||'Ошибка сервера.'],fields:d.fields||null};
+    return {ok:true,data:d};
+  }catch(e){return {ok:false,errors:['Нет связи с сервером. Запустите server.py и откройте http://127.0.0.1:8000'],fields:null};}
+}
+async function refresh(){const r=await api('GET','/api/state');if(r.ok)db=r.data;return r.ok;}
+function fail(root,res){if(res.status===401)return;if(res.fields&&Object.keys(res.fields).length)showErrs(root,res.fields);else toast(res.errors[0],'bad');}
+
+/* ---------- selectors ---------- */
+const book=id=>db.books.find(b=>b.id===id), copy=id=>db.copies.find(c=>c.id===id), reader=id=>db.readers.find(r=>r.id===id), loanById=id=>db.loans.find(l=>l.id===id);
+const copyByInv=v=>db.copies.find(c=>c.inv.toLowerCase()===String(v).trim().toLowerCase());
+const activeLoanOf=cid=>db.loans.find(l=>l.copyId===cid&&!l.returned);
+const isOverdue=l=>!l.returned&&l.due<today();
+const overdueDays=l=>Math.max(0,daysBetween(l.due,today()));
+const loansOf=rid=>db.loans.filter(l=>l.readerId===rid);
+const copyHasLoans=cid=>db.loans.some(l=>l.copyId===cid);
+const copiesOf=bid=>db.copies.filter(c=>c.bookId===bid);
+const availOf=bid=>copiesOf(bid).filter(c=>c.status==='В библиотеке').length;
+const copyCls=s=>({'В библиотеке':'ok','Выдан':'info','Утерян':'bad','Списан':'mute'})[s]||'mute';
+const loanStatus=l=>l.returned?['ok','Возвращена']:isOverdue(l)?['bad','Просрочена']:['info','Выдана'];
+const readerCls=s=>s==='Активен'?'ok':'mute';
+function stats(){
+  const by=s=>db.copies.filter(c=>c.status===s).length;
+  return {books:db.books.filter(b=>!b.archived).length,total:db.copies.length,avail:by('В библиотеке'),out:by('Выдан'),lost:by('Утерян'),wo:by('Списан'),
+    overdue:db.loans.filter(isOverdue).length,readers:db.readers.length};
+}
+const typeLabel=t=>({book:'Книга',copy:'Экземпляр',reader:'Читатель',loan:'Выдача',account:'Учётная запись'})[t]||t;
+
+/* ---------- ui primitives ---------- */
+function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className='toast show '+(kind||'');clearTimeout(mem.tt);mem.tt=setTimeout(()=>{t.className='toast';},3400);}
+function openModal(title,html,opts){
+  closeModal();opts=opts||{};
+  const ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML='<div class="modal'+(opts.wide?' wide':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><header><h2>'+esc(title)+'</h2><button type="button" class="icon-btn" data-close aria-label="Закрыть">×</button></header><div class="modal-body">'+html+'</div></div>';
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)closeModal();});
+  $('[data-close]',ov).onclick=closeModal;
+  document.body.appendChild(ov);mem.modal=ov;
+  const f=$('input,select,textarea',ov);if(f)f.focus();
+  return $('.modal-body',ov);
+}
+function closeModal(){if(mem.modal){mem.modal.remove();mem.modal=null;}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function confirmBox(title,text,okLabel,onOk,danger){
+  const r=openModal(title,'<p>'+text+'</p><div class="btnrow end"><button type="button" class="btn" data-no>Отмена</button><button type="button" class="btn '+(danger?'danger':'primary')+'" data-yes>'+esc(okLabel)+'</button></div>');
+  $('[data-no]',r).onclick=closeModal;$('[data-yes]',r).onclick=()=>{closeModal();onOk();};
+}
+const head=(t,sub,act)=>'<div class="pagehead"><div><h1>'+t+'</h1>'+(sub?'<p class="sub-line">'+sub+'</p>':'')+'</div><div class="btnrow">'+(act||'')+'</div></div>';
+const empty=t=>'<div class="empty">'+t+'</div>';
+const fld=(n,label,ctl,hint)=>'<div class="field" data-fld="'+n+'"><label for="f-'+n+'">'+label+'</label>'+ctl+(hint?'<div class="hint">'+hint+'</div>':'')+'<div class="err" data-err="'+n+'"></div></div>';
+const val=(root,n)=>$('#f-'+n,root).value.trim();
+function showErrs(root,errs){
+  $$('[data-fld]',root).forEach(f=>{const m=errs[f.dataset.fld];f.classList.toggle('bad',!!m);$('[data-err]',f).textContent=m||'';});
+  const first=$('.field.bad input,.field.bad select,.field.bad textarea',root);if(first)first.focus();
+  return Object.keys(errs).length===0;
+}
+function showAlert(el,msgs,kind){
+  if(!msgs.length){el.hidden=true;el.innerHTML='';return;}
+  el.hidden=false;el.className='alert '+(kind||'bad');
+  el.innerHTML=msgs.length===1?esc(msgs[0]):'<ul>'+msgs.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>';
+}
+function picker(host,o){
+  host.innerHTML='<div class="picker"><input type="search" autocomplete="off" placeholder="'+esc(o.ph)+'" aria-label="'+esc(o.ph)+'"><div class="pick-list" hidden></div><div class="pick-sel" hidden></div></div>';
+  const inp=$('input',host),list=$('.pick-list',host),sel=$('.pick-sel',host);let value=null,items=[];
+  const show=()=>{items=o.find(inp.value.trim()).slice(0,8);list.innerHTML=items.length?items.map((it,i)=>'<button type="button" class="pick-item" data-i="'+i+'">'+o.render(it)+'</button>').join(''):'<div class="pick-empty">Ничего не найдено</div>';list.hidden=false;};
+  inp.addEventListener('input',show);inp.addEventListener('focus',show);
+  inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true;},150));
+  list.addEventListener('mousedown',e=>{const b=e.target.closest('.pick-item');if(!b)return;e.preventDefault();set(items[+b.dataset.i]);});
+  function set(it){value=it;if(o.onSet)setTimeout(()=>o.onSet(it),0);inp.hidden=true;list.hidden=true;sel.hidden=false;sel.innerHTML='<div class="pick-chip">'+o.render(it)+'</div><button type="button" class="btn ghost sm" data-clear>Изменить</button>';}
+  function clear(){value=null;if(o.onClear)setTimeout(o.onClear,0);sel.hidden=true;sel.innerHTML='';inp.hidden=false;inp.value='';}
+  sel.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){clear();inp.focus();}});
+  return {get:()=>value,clear,set};
+}
+const readerLine=r=>'<strong>'+esc(r.fio)+'</strong> <span class="mono">'+esc(r.ticket)+'</span> <span class="sub-line">'+esc(r.kind==='Преподаватель'?'преподаватель':r.group)+'</span>'+(r.status!=='Активен'?' '+badge('mute',r.status):'');
+const copyLine=c=>{const b=book(c.bookId);return '<span class="mono">'+esc(c.inv)+'</span> '+esc(b.title)+' <span class="sub-line">— '+esc(b.authors.join(', '))+'</span> '+badge(copyCls(c.status),c.status);};
+
+/* ---------- business operations (atomic: all checks, then all writes) ---------- */
+async function issueLoan(p){
+  const r=await api('POST','/api/loans',p);
+  if(!r.ok)return {ok:false,errors:r.errors};
+  await refresh();return {ok:true};
+}
+async function returnLoan(loanId,date,outcome){
+  const r=await api('POST','/api/loans/'+loanId+'/return',{date,outcome});
+  if(!r.ok)return {ok:false,errors:r.errors};
+  await refresh();return {ok:true};
+}
+
+/* ---------- forms: book, copies, copy, reader ---------- */
+const allCats=()=>Array.from(new Set(db.books.map(b=>b.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
+const normIsbn=s=>s.replace(/[-\s]/g,'').toUpperCase();
+
+function bookForm(b){
+  const isNew=!b,cur=new Date().getFullYear();
+  b=b||{title:'',authors:[],publisher:'',year:'',isbn:'',category:'',description:'',lit:'Учебная'};
+  const root=openModal(isNew?'Новая книга':'Редактирование книги','<form class="form" novalidate>'+
+    fld('title','Название *','<input id="f-title" maxlength="200" value="'+esc(b.title)+'">')+
+    fld('authors','Автор или авторы *','<input id="f-authors" maxlength="600" value="'+esc(b.authors.join(', '))+'">','Несколько авторов — через запятую.')+
+    '<div class="row">'+fld('publisher','Издательство','<input id="f-publisher" maxlength="150" value="'+esc(b.publisher)+'">')+fld('year','Год издания','<input id="f-year" inputmode="numeric" maxlength="4" value="'+esc(b.year)+'">')+'</div>'+
+    '<div class="row">'+fld('isbn','ISBN','<div class="picker"><input id="f-isbn" maxlength="20" autocomplete="off" value="'+esc(b.isbn)+'"><div class="pick-list" data-isbn-list hidden></div></div>','')+
+    fld('category','Категория *','<input id="f-category" maxlength="100" list="cats" value="'+esc(b.category)+'"><datalist id="cats">'+allCats().map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+'</div>'+
+    fld('lit','Вид литературы *','<select id="f-lit"><option'+(b.lit!=='Художественная'?' selected':'')+'>Учебная</option><option'+(b.lit==='Художественная'?' selected':'')+'>Художественная</option></select>','')+
+    fld('description','Описание','<textarea id="f-description" rows="3" maxlength="2000">'+esc(b.description)+'</textarea>')+
+    '<div class="btnrow end"><button type="button" class="btn" data-cancel>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>');
+  $('[data-cancel]',root).onclick=()=>{closeModal();if(!isNew)showBook(b.id);};
+  const isbnIn=$('#f-isbn',root),isbnList=$('[data-isbn-list]',root);
+  const isbnShow=()=>{
+    const q=normIsbn(isbnIn.value),map=new Map();
+    db.books.forEach(x=>{if(!x.isbn)return;const k=normIsbn(x.isbn);if(q&&!k.includes(q))return;if(!map.has(k))map.set(k,{isbn:x.isbn,titles:[]});map.get(k).titles.push(x.title);});
+    const items=Array.from(map.values()).sort((a,b)=>a.isbn.localeCompare(b.isbn)).slice(0,8);
+    isbnList.innerHTML=items.length?items.map(it=>'<button type="button" class="pick-item" data-v="'+esc(it.isbn)+'"><span class="mono">'+esc(it.isbn)+'</span> <span class="sub-line">— '+esc(it.titles[0])+(it.titles.length>1?' и ещё '+(it.titles.length-1):'')+'</span></button>').join(''):'';
+    isbnList.hidden=!items.length;
+  };
+  isbnIn.addEventListener('input',isbnShow);isbnIn.addEventListener('focus',isbnShow);
+  isbnIn.addEventListener('blur',()=>setTimeout(()=>{isbnList.hidden=true;},150));
+  isbnList.addEventListener('mousedown',e=>{const bt=e.target.closest('.pick-item');if(!bt)return;e.preventDefault();isbnIn.value=bt.dataset.v;isbnList.hidden=true;});
+  $('form',root).onsubmit=async e=>{
+    e.preventDefault();const errs={};
+    const v={title:val(root,'title'),authors:val(root,'authors').split(/[,;\n]/).map(s=>s.trim()).filter(Boolean),publisher:val(root,'publisher'),year:val(root,'year'),isbn:val(root,'isbn'),category:val(root,'category'),lit:val(root,'lit'),description:val(root,'description')};
+    if(!v.title)errs.title='Введите название.';
+    if(!v.authors.length)errs.authors='Укажите хотя бы одного автора.';
+    if(v.year&&(!/^\d{4}$/.test(v.year)||+v.year<1400||+v.year>cur+1))errs.year='Введите год в формате ГГГГ, не позже '+(cur+1)+'.';
+    if(v.isbn){const n=normIsbn(v.isbn);
+      if(!/^(\d{9}[\dX]|\d{13})$/.test(n))errs.isbn='ISBN должен содержать 10 или 13 цифр.';
+}
+    if(!v.category)errs.category='Укажите категорию.';
+    if(!showErrs(root,errs))return;
+    v.year=v.year?+v.year:'';
+    const res=isNew?await api('POST','/api/books',v):await api('PUT','/api/books/'+b.id,v);
+    if(!res.ok){fail(root,res);return;}
+    await refresh();closeModal();toast(isNew?'Книга добавлена. Теперь можно добавить экземпляры.':'Изменения сохранены.');render();showBook(res.data.id);
+  };
+}
+function copiesForm(bookId){
+  const b=book(bookId);
+  const root=openModal('Добавить экземпляры','<p class="sub-line">'+esc(b.title)+'</p><form class="form" novalidate>'+
+    fld('invs','Инвентарные номера *','<textarea id="f-invs" rows="4" maxlength="2000" placeholder="ИНВ-0023&#10;ИНВ-0024"></textarea>','По одному на строке или через запятую. Каждый номер создаёт отдельный экземпляр.')+
+    '<div class="row">'+fld('price','Цена, ₽','<input id="f-price" inputmode="decimal" placeholder="0">')+fld('regDate','Дата поступления / постановки на учёт','<input id="f-regDate" type="date" value="'+today()+'">')+'</div>'+
+    '<div class="row">'+fld('checked','Дата проверки','<input id="f-checked" type="date">','Необязательно.')+'</div>'+
+    '<div class="btnrow end"><button type="button" class="btn" data-cancel>Отмена</button><button type="submit" class="btn primary">Добавить</button></div></form>');
+  $('[data-cancel]',root).onclick=()=>{closeModal();showBook(bookId);};
+  $('form',root).onsubmit=async e=>{
+    e.preventDefault();const errs={};
+    const invs=val(root,'invs').split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean),price=val(root,'price').replace(',','.'),reg=val(root,'regDate'),chk=val(root,'checked');
+    if(!invs.length)errs.invs='Введите хотя бы один инвентарный номер.';
+    else{const seen={};for(const n of invs){const k=n.toLowerCase();
+      if(seen[k]){errs.invs='Номер «'+n+'» указан в списке дважды.';break;}seen[k]=1;
+      if(copyByInv(n)){errs.invs='Инвентарный номер «'+n+'» уже используется.';break;}}}
+    if(price&&(isNaN(+price)||+price<0))errs.price='Цена должна быть неотрицательным числом.';
+    if(!reg)errs.regDate='Укажите дату.';else if(reg>today())errs.regDate='Дата не может быть в будущем.';
+    if(chk&&chk>today())errs.checked='Дата не может быть в будущем.';
+    if(!showErrs(root,errs))return;
+    const res=await api('POST','/api/books/'+bookId+'/copies',{invs,price,regDate:reg,checked:chk});
+    if(!res.ok){fail(root,res);return;}
+    await refresh();closeModal();toast('Добавлено '+invs.length+' '+plural(invs.length,['экземпляр','экземпляра','экземпляров'])+'.');render();showBook(bookId);
+  };
+}
+function copyForm(id,from){
+  const c=copy(id),b=book(c.bookId),out=c.status==='Выдан';
+  const root=openModal('Экземпляр '+c.inv,'<p class="sub-line">'+esc(b.title)+'</p><form class="form" novalidate>'+
+    '<div class="row">'+fld('inv','Инвентарный номер *','<input id="f-inv" maxlength="50" value="'+esc(c.inv)+'">')+
+    fld('status','Статус','<select id="f-status"'+(out?' disabled':'')+'>'+STATUSES.filter(s=>out||s!=='Выдан').map(s=>'<option'+(s===c.status?' selected':'')+'>'+s+'</option>').join('')+(out?'':'')+'</select>',
+      out?'Статус «Выдан» меняется только оформлением возврата.':' ')+'</div>'+
+    '<div class="row">'+fld('price','Цена, ₽','<input id="f-price" inputmode="decimal" value="'+esc(c.price===null?'':c.price)+'">')+fld('regDate','Дата поступления / постановки на учёт','<input id="f-regDate" type="date" value="'+esc(c.regDate)+'">')+'</div>'+
+    (c.status==='Списан'?'<div class="row">'+fld('checked','Дата проверки','<input id="f-checked" type="date" value="'+esc(c.checked)+'">')+fld('woDate','Дата списания','<input id="f-woDate" type="date" max="'+today()+'" value="'+esc(c.woDate||'')+'">','')+'</div>':'<div class="row">'+fld('checked','Дата проверки','<input id="f-checked" type="date" value="'+esc(c.checked)+'">')+'</div>')+
+    '<div class="btnrow end"><button type="button" class="btn danger" data-del style="margin-right:auto"'+(copyHasLoans(c.id)?' disabled title="Экземпляр уже выдавался — удалить нельзя, поставьте статус «Списан»':'')+'>Удалить экземпляр</button><button type="button" class="btn" data-cancel>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>');
+  if(out)$('#f-status',root).innerHTML='<option>Выдан</option>';
+  $('[data-cancel]',root).onclick=closeModal;
+  $('[data-del]',root).onclick=()=>actions['copy-delete']({id:c.id,from:from});
+  $('form',root).onsubmit=async e=>{
+    e.preventDefault();const errs={};
+    const inv=val(root,'inv'),price=val(root,'price').replace(',','.'),reg=val(root,'regDate'),chk=val(root,'checked'),st=val(root,'status'),woDate=$('#f-woDate',root)?.value||'';
+    if(!inv)errs.inv='Введите инвентарный номер.';else{const o=copyByInv(inv);if(o&&o.id!==c.id)errs.inv='Инвентарный номер «'+inv+'» уже используется.';}
+    if(price&&(isNaN(+price)||+price<0))errs.price='Цена должна быть неотрицательным числом.';
+    if(!reg)errs.regDate='Укажите дату.';else if(reg>today())errs.regDate='Дата не может быть в будущем.';
+    if(chk&&chk>today())errs.checked='Дата не может быть в будущем.';
+    if(st==='Списан'&&c.status==='Списан'&&!woDate)errs.woDate='Укажите дату списания.';
+    else if(woDate&&woDate>today())errs.woDate='Дата списания не может быть в будущем.';
+    if(!showErrs(root,errs))return;
+    const res=await api('PUT','/api/copies/'+c.id,{inv,price,regDate:reg,checked:chk,status:st,woDate});
+    if(!res.ok){fail(root,res);return;}
+    await refresh();closeModal();toast('Экземпляр сохранён.');render();if(from==='book')showBook(c.bookId);
+  };
+}
+function readerForm(r){
+  const isNew=!r;r=r||{ticket:'',fio:'',student:'',group:'',regDate:today(),status:'Активен',kind:'Студент',years:['','','',''],birthYear:'',nationality:'',education:'',profession:'',school:'',address:'',phone:'',passport:'',passportIssued:'',readerSince:''};
+  const yrs=(r.years||[]).concat(['','','','']).slice(0,4);
+  const root=openModal(isNew?'Новый читатель':'Карточка читателя','<form class="form" novalidate>'+
+    fld('kind','Кто читатель *','<select id="f-kind"><option'+(r.kind!=='Преподаватель'?' selected':'')+'>Студент</option><option'+(r.kind==='Преподаватель'?' selected':'')+'>Преподаватель</option></select>','')+
+    fld('fio','ФИО *','<input id="f-fio" maxlength="150" value="'+esc(r.fio)+'">')+
+    '<div class="row">'+fld('ticket','Номер формуляра *','<input id="f-ticket" maxlength="30" value="'+esc(r.ticket)+'">','По нему читатель входит в личный кабинет.')+fld('student','Номер студенческого билета *','<input id="f-student" maxlength="30" value="'+esc(r.student)+'">')+'</div>'+
+    '<div class="row">'+fld('group','Учебная группа *','<input id="f-group" maxlength="30" value="'+esc(r.group)+'">')+fld('regDate','Дата регистрации','<input id="f-regDate" type="date" value="'+esc(r.regDate)+'">')+'</div>'+
+    '<div class="row">'+fld('status','Статус','<select id="f-status"><option'+(r.status==='Активен'?' selected':'')+'>Активен</option><option'+(r.status!=='Активен'?' selected':'')+'>Неактивен</option></select>','Неактивному читателю книги не выдаются.')+'</div>'+
+    '<div class="field" data-fld="years"><span class="l">Год </span><div class="yrs">'+yrs.map((y,i)=>'<input id="f-y'+i+'" inputmode="numeric" maxlength="4" placeholder="'+(i?'ГГГГ':today().slice(0,4))+'" aria-label="Год, клетка '+(i+1)+'" value="'+esc(y)+'">').join('')+'</div><div class="hint"></div><div class="err" data-err></div></div>'+
+    '<h3 class="form-sub">Данные бумажного формуляра <span class="sub-line">(необязательно)</span></h3>'+
+    '<div class="row">'+fld('birthYear','Год рождения','<input id="f-birthYear" maxlength="4" value="'+esc(r.birthYear||'')+'">')+fld('nationality','Национальность','<input id="f-nationality" maxlength="200" value="'+esc(r.nationality||'')+'">')+'</div>'+'<div class="row">'+fld('education','Образование','<input id="f-education" maxlength="200" value="'+esc(r.education||'')+'">')+fld('profession','Профессия','<input id="f-profession" maxlength="200" value="'+esc(r.profession||'')+'">')+'</div>'+'<div class="row">'+fld('school','Учебное заведение ','<input id="f-school" maxlength="200" value="'+esc(r.school||'')+'">')+fld('address','Домашний адрес','<input id="f-address" maxlength="200" value="'+esc(r.address||'')+'">')+'</div>'+'<div class="row">'+fld('phone','Телефон','<input id="f-phone" maxlength="200" value="'+esc(r.phone||'')+'">')+fld('passport','Паспорт, серия и номер','<input id="f-passport" maxlength="200" value="'+esc(r.passport||'')+'">')+'</div>'+'<div class="row">'+fld('passportIssued','Кем и когда выдан','<input id="f-passportIssued" maxlength="200" value="'+esc(r.passportIssued||'')+'">')+fld('readerSince','Состоит читателем библиотеки с','<input id="f-readerSince" maxlength="200" value="'+esc(r.readerSince||'')+'">')+'</div>'+
+    '<div class="btnrow end"><button type="button" class="btn" data-cancel>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>');
+  $('[data-cancel]',root).onclick=closeModal;
+  const applyKind=()=>{const tch=$('#f-kind',root).value==='Преподаватель';
+    $('[data-fld="student"]',root).hidden=tch;
+    $('[data-fld="group"] label',root).textContent=tch?'Отделение / кафедра ':'Учебная группа *';};
+  $('#f-kind',root).onchange=applyKind;applyKind();
+  $('form',root).onsubmit=async e=>{
+    e.preventDefault();const errs={};
+    const v={kind:val(root,'kind'),years:[0,1,2,3].map(i=>val(root,'y'+i)),fio:val(root,'fio'),ticket:val(root,'ticket'),student:val(root,'student'),group:val(root,'group'),regDate:val(root,'regDate'),status:val(root,'status'),birthYear:val(root,'birthYear'),nationality:val(root,'nationality'),education:val(root,'education'),profession:val(root,'profession'),school:val(root,'school'),address:val(root,'address'),phone:val(root,'phone'),passport:val(root,'passport'),passportIssued:val(root,'passportIssued'),readerSince:val(root,'readerSince')};
+    if(!v.fio)errs.fio='Введите ФИО.';else if(v.fio.split(/\s+/).length<2)errs.fio='Укажите фамилию и имя.';
+    const tch=v.kind==='Преподаватель';
+    if(!v.ticket)errs.ticket='Введите номер формуляра.';else if(db.readers.some(x=>x.id!==r.id&&x.ticket.toLowerCase()===v.ticket.toLowerCase()))errs.ticket='Формуляр с таким номером уже есть.';
+    if(tch)v.student='';
+    else{if(!v.student)errs.student='Введите номер студенческого билета.';else if(db.readers.some(x=>x.id!==r.id&&x.student&&x.student.toLowerCase()===v.student.toLowerCase()))errs.student='Такой номер студенческого билета уже есть.';
+      if(!v.group)errs.group='Укажите группу.';}
+    if(v.years.some(y=>y&&(!/^\d{4}$/.test(y)||+y<1900||+y>new Date().getFullYear()+10)))errs.years='Каждый год — четыре цифры (ГГГГ), например 2026.';
+    if(!v.regDate)errs.regDate='Укажите дату.';
+    if(!showErrs(root,errs))return;
+    const res=isNew?await api('POST','/api/readers',v):await api('PUT','/api/readers/'+r.id,v);
+    if(!res.ok){fail(root,res);return;}
+    await refresh();closeModal();
+    if(isNew){toast('Читатель зарегистрирован.');location.hash='reader-'+res.data.id;render();}else{toast('Карточка сохранена.');render();}
+  };
+}
+
+/* ---------- issue / return widgets ---------- */
+let uidn=0;
+function mountIssue(host,o){
+  o=o||{};const fixed=o.readerId?reader(o.readerId):null,u='is'+(++uidn);
+  host.innerHTML='<form class="form" novalidate>'+
+    '<div class="field"><span class="l">Читатель</span>'+(fixed?'<div class="pick-sel"><div class="pick-chip">'+readerLine(fixed)+'</div></div>':'<div data-slot="reader"></div>')+'</div>'+
+    '<div class="field"><span class="l">Экземпляр</span><div data-slot="copy"></div><div class="hint">Без запроса показаны только доступные экземпляры. Введите инвентарный номер или название.</div></div>'+
+    '<div class="row"><div class="field"><label for="'+u+'a">Дата выдачи</label><input id="'+u+'a" type="date" name="issued" value="'+today()+'" max="'+today()+'"></div>'+
+    '<div class="field"><label for="'+u+'b">Вернуть до</label><input id="'+u+'b" type="date" name="due" value="'+addDays(today(),14)+'"></div></div>'+
+    '<div class="presets"><span class="sub-line">Срок:</span><button type="button" class="btn sm" data-days="7">7 дней</button><button type="button" class="btn sm" data-days="14">14 дней</button><button type="button" class="btn sm" data-days="30">30 дней</button></div>'+
+    '<div class="alert bad" role="alert" hidden></div>'+
+    '<div class="btnrow end"><button type="submit" class="btn primary">Подтвердить выдачу</button></div></form>';
+  const form=$('form',host);
+  const rp=fixed?null:picker($('[data-slot="reader"]',host),{ph:'ФИО, номер формуляра или студенческого билета',render:readerLine,
+    find:q=>{q=q.toLowerCase();return db.readers.filter(r=>!q||(r.fio+' '+r.ticket+' '+r.student).toLowerCase().includes(q)).sort((a,b)=>a.fio.localeCompare(b.fio,'ru'));}});
+  const cp=picker($('[data-slot="copy"]',host),{ph:'Инвентарный номер, название или автор',render:copyLine,
+    find:q=>{q=q.toLowerCase();let l=db.copies.filter(c=>{const b=book(c.bookId);return !q||c.inv.toLowerCase().includes(q)||b.title.toLowerCase().includes(q)||b.authors.join(' ').toLowerCase().includes(q);});
+      if(!q)l=l.filter(c=>c.status==='В библиотеке');return l.sort((a,b)=>(a.status==='В библиотеке'?0:1)-(b.status==='В библиотеке'?0:1)||a.inv.localeCompare(b.inv));}});
+  $$('[data-days]',host).forEach(btn=>btn.onclick=()=>{const i=form.elements.issued.value||today();form.elements.due.value=addDays(i,+btn.dataset.days);});
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const r=fixed||(rp&&rp.get()),c=cp.get();
+    const res=await issueLoan({readerId:r&&r.id,copyId:c&&c.id,issued:form.elements.issued.value,due:form.elements.due.value});
+    if(!res.ok){showAlert($('.alert',host),res.errors);return;}
+    toast('Выдано: '+c.inv+' → '+r.fio);
+    if(o.onDone)o.onDone();else{mountIssue(host,o);render();}
+  };
+}
+function retConfirm(host,loan,onDone){
+  const c=copy(loan.copyId),b=book(c.bookId),r=reader(loan.readerId),late=isOverdue(loan);
+  host.innerHTML='<div class="loancard"><div><span class="mono">'+esc(c.inv)+'</span> <strong>'+esc(b.title)+'</strong></div>'+
+    '<div class="sub-line">'+esc(b.authors.join(', '))+'</div>'+
+    '<div>Читатель: <a href="#reader-'+r.id+'">'+esc(r.fio)+'</a> <span class="sub-line">'+esc(r.group)+'</span></div>'+
+    '<div class="sub-line">Выдана '+fmtD(loan.issued)+', вернуть до '+fmtD(loan.due)+(late?' · <span class="late">просрочена на '+overdueDays(loan)+' '+plural(overdueDays(loan),['день','дня','дней'])+'</span>':'')+'</div></div>'+
+    '<form class="form" novalidate><div class="row"><label class="field"><span class="l">Дата возврата</span><input type="date" name="date" value="'+today()+'" min="'+loan.issued+'" max="'+today()+'"></label>'+
+    '<label class="field"><span class="l">Состояние экземпляра</span><select name="outcome"><option value="ok">Возвращён в порядке — в библиотеку</option><option value="damaged">Повреждён — списать</option><option value="lost">Утерян читателем</option></select></label></div>'+
+    '<div class="alert bad" role="alert" hidden></div><div class="btnrow end"><button class="btn primary" type="submit">Подтвердить возврат</button></div></form>';
+  const form=$('form',host);
+  form.onsubmit=async e=>{e.preventDefault();const res=await returnLoan(loan.id,form.elements.date.value,form.elements.outcome.value);
+    if(!res.ok){showAlert($('.alert',host),res.errors);return;}
+    toast('Возврат принят: '+c.inv);onDone();};
+}
+function mountReturn(host){
+  const u='rt'+(++uidn),act=db.loans.filter(l=>!l.returned);
+  const titles=Array.from(new Set(act.map(l=>copy(l.copyId).bookId))).map(id=>book(id)).sort((a,b)=>a.title.localeCompare(b.title,'ru'));
+  if(!titles.length){host.innerHTML='<p class="sub-line">Сейчас нет книг на руках — возвращать нечего.</p>';return;}
+  host.innerHTML='<form class="form" novalidate data-find>'+
+    '<div class="field"><label for="'+u+'t">1. Название книги</label><select id="'+u+'t" name="book"><option value="">— выберите книгу —</option>'+
+      titles.map(b=>{const n=act.filter(l=>copy(l.copyId).bookId===b.id).length;return '<option value="'+b.id+'">'+esc(b.title)+' — '+esc(b.authors.join(', '))+' (на руках: '+n+')</option>';}).join('')+'</select></div>'+
+    '<div class="field" data-inv-field hidden><label for="'+u+'i">2. Инвентарный номер</label><select id="'+u+'i" name="loan"></select></div>'+
+    '<div class="alert bad" role="alert" hidden></div></form><div data-body class="form"></div>';
+  const form=$('[data-find]',host),body=$('[data-body]',host),bsel=form.elements.book,lsel=form.elements.loan,invf=$('[data-inv-field]',host);
+  function showLoan(){
+    body.innerHTML='';const l=loanById(+lsel.value);
+    if(!l)return;
+    retConfirm(body,l,()=>{mountReturn(host);render();});
+  }
+  bsel.onchange=()=>{
+    body.innerHTML='';
+    if(!bsel.value){invf.hidden=true;lsel.innerHTML='';return;}
+    const ls=act.filter(l=>copy(l.copyId).bookId===+bsel.value).sort((a,b)=>copy(a.copyId).inv.localeCompare(copy(b.copyId).inv));
+    lsel.innerHTML=(ls.length>1?'<option value="">— выберите инвентарный номер —</option>':'')+ls.map(l=>{const r=reader(l.readerId);
+      return '<option value="'+l.id+'">'+esc(copy(l.copyId).inv)+' — '+esc(r.fio)+', вернуть до '+fmtD(l.due)+(isOverdue(l)?' (просрочена)':'')+'</option>';}).join('');
+    invf.hidden=false;
+    if(ls.length===1)showLoan();
+  };
+  lsel.onchange=showLoan;
+}
+function issueModal(rid){const root=openModal('Выдача книги','<div data-host></div>');mountIssue($('[data-host]',root),{readerId:rid,onDone:()=>{closeModal();render();}});}
+function returnModal(lid){const l=loanById(lid),root=openModal('Возврат книги','<div data-host class="form"></div>');retConfirm($('[data-host]',root),l,()=>{closeModal();render();});}
+
+/* ---------- book detail ---------- */
+function showBook(id){
+  const b=book(id),cs=copiesOf(id),canDelete=!cs.length;
+  const rows=cs.map(c=>{const l=activeLoanOf(c.id);return '<tr><td class="mono">'+esc(c.inv)+'</td><td>'+badge(copyCls(c.status),c.status)+'</td><td>'+(l?esc(reader(l.readerId).fio)+' <span class="sub-line">до '+fmtD(l.due)+'</span>':'—')+'</td><td class="num">'+fmtD(c.regDate)+'</td><td class="num">'+rub(c.price)+'</td><td><div class="rowact"><button type="button" class="btn sm" data-act="copy-edit" data-id="'+c.id+'" data-from="book">Изменить</button>'+delBtn(c,'book')+'</div></td></tr>';}).join('');
+  const root=openModal(b.title,
+    '<dl class="facts"><div><dt>Автор(ы)</dt><dd>'+esc(b.authors.join(', '))+'</dd></div><div><dt>Издательство</dt><dd>'+esc(b.publisher||'—')+'</dd></div><div><dt>Год</dt><dd>'+(b.year||'—')+'</dd></div>'+
+    '<div><dt>ISBN</dt><dd class="mono">'+esc(b.isbn||'—')+'</dd></div><div><dt>Вид литературы</dt><dd>'+esc(b.lit)+'</dd></div><div><dt>Категория</dt><dd>'+esc(b.category)+'</dd></div><div><dt>ID книги</dt><dd class="mono">'+b.id+'</dd></div></dl>'+
+    (b.description?'<p class="muted">'+esc(b.description)+'</p>':'')+
+    '<div class="summary"><span>Всего экземпляров: <b>'+cs.length+'</b></span><span>Доступно: <b>'+availOf(id)+'</b></span>'+(b.archived?'<span>'+badge('mute','В архиве')+'</span>':'')+'</div>'+
+    '<div><div class="section-h"><h3>Экземпляры</h3><button type="button" class="btn primary sm" data-act="copies-add" data-id="'+id+'">Добавить экземпляры</button></div>'+
+    (cs.length?'<div class="tablewrap"><table><thead><tr><th>Инв. номер</th><th>Статус</th><th>У кого</th><th>Дата учёта</th><th>Цена</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':empty('Экземпляров пока нет. Книга остаётся в каталоге, но выдать её нельзя.'))+'</div>'+
+    '<div class="btnrow"><button type="button" class="btn" data-act="book-edit" data-id="'+id+'">Редактировать</button>'+
+    '<button type="button" class="btn" data-act="book-archive" data-id="'+id+'">'+(b.archived?'Вернуть из архива':'Отправить в архив')+'</button>'+
+    '<button type="button" class="btn danger" data-act="book-delete" data-id="'+id+'"'+(canDelete?'':' disabled')+'>Удалить</button></div>'+
+    (canDelete?'':'<p class="hint">Чтобы удалить книгу, сначала удалите её экземпляры (можно удалять те, что ни разу не выдавались) или используйте архив — запись и история сохранятся.</p>'),{wide:true});
+  return root;
+}
+
+/* ---------- page parts ---------- */
+function loanTable(list,act){
+  if(!list.length)return empty('Записей нет.');
+  return '<div class="tablewrap"><table><thead><tr><th>Книга</th><th>Инв. номер</th><th>Выдана</th><th>Вернуть до</th><th>Возвращена</th><th>Статус</th>'+(act?'<th></th>':'')+'</tr></thead><tbody>'+
+    list.map(l=>{const c=copy(l.copyId),b=book(c.bookId),s=loanStatus(l);
+      return '<tr><td>'+esc(b.title)+'<div class="sub-line">'+esc(b.authors.join(', '))+'</div></td><td class="mono">'+esc(c.inv)+'</td><td class="num">'+fmtD(l.issued)+'</td><td class="num">'+fmtD(l.due)+'</td><td class="num">'+fmtD(l.returned)+'</td><td>'+badge(s[0],s[1])+(isOverdue(l)?'<div class="sub-line late">'+overdueDays(l)+' '+plural(overdueDays(l),['день','дня','дней'])+'</div>':'')+'</td>'+
+      (act?(l.returned?'<td></td>':'<td><button type="button" class="btn sm" data-act="return" data-loan="'+l.id+'">Принять возврат</button></td>'):'')+'</tr>';}).join('')+'</tbody></table></div>';
+}
+function overdueTable(){
+  const od=db.loans.filter(isOverdue).sort((a,b)=>a.due.localeCompare(b.due));
+  if(!od.length)return empty('Просроченных выдач нет.');
+  return '<div class="tablewrap"><table><thead><tr><th>Читатель</th><th>Книга</th><th>Инв. номер</th><th>Вернуть до</th><th>Просрочка</th></tr></thead><tbody>'+
+    od.map(l=>{const c=copy(l.copyId),b=book(c.bookId),r=reader(l.readerId);return '<tr><td><a href="#reader-'+r.id+'">'+esc(r.fio)+'</a><div class="sub-line">'+esc(r.group)+'</div></td><td>'+esc(b.title)+'</td><td class="mono">'+esc(c.inv)+'</td><td class="num">'+fmtD(l.due)+'</td><td class="num late">'+overdueDays(l)+' '+plural(overdueDays(l),['день','дня','дней'])+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+const delBtn=(c,from)=>'<button type="button" class="btn sm danger" data-act="copy-delete" data-id="'+c.id+'"'+(from?' data-from="'+from+'"':'')+(copyHasLoans(c.id)?' disabled title="Экземпляр уже выдавался — удалить нельзя, поставьте статус «Списан»"':'')+'>Удалить</button>';
+function copiesTable(list,full){
+  if(!list.length)return empty('Экземпляры не найдены. Измените запрос или сбросьте фильтр.');
+  return '<div class="tablewrap"><table><thead><tr><th>Инв. номер</th><th>Книга</th><th>Статус</th>'+(full?'<th>У кого</th><th>Дата учёта</th><th>Проверен</th><th>Цена</th><th></th>':'')+'</tr></thead><tbody>'+
+    list.map(c=>{const b=book(c.bookId),l=activeLoanOf(c.id);
+      return '<tr><td class="mono">'+esc(c.inv)+'</td><td>'+esc(b.title)+'<div class="sub-line">'+esc(b.authors.join(', '))+'</div></td><td>'+badge(copyCls(c.status),c.status)+'</td>'+
+      (full?'<td>'+(l?'<a href="#reader-'+l.readerId+'">'+esc(reader(l.readerId).fio)+'</a><div class="sub-line'+(isOverdue(l)?' late':'')+'">до '+fmtD(l.due)+'</div>':'—')+'</td><td class="num">'+fmtD(c.regDate)+'</td><td class="num">'+(c.checked?fmtD(c.checked):'<span class="muted">не проверялся</span>')+'</td><td class="num">'+rub(c.price)+'</td><td><div class="rowact"><button type="button" class="btn sm" data-act="copy-edit" data-id="'+c.id+'">Изменить</button>'+delBtn(c)+'</div></td>':'')+'</tr>';}).join('')+'</tbody></table></div>';
+}
+const tile=(lbl,v,sub,cls,act)=>(act?'<button type="button" class="tile '+(cls||'')+'" data-act="'+act+'">':'<div class="tile '+(cls||'')+'">')+'<span class="lbl">'+lbl+'</span><span class="val">'+v+'</span><span class="sub">'+sub+'</span>'+(act?'</button>':'</div>');
+
+/* ---------- pages ---------- */
+function catalogRes(){
+  const q=(mem.f.cq||'').trim().toLowerCase(),qn=q.replace(/[-\s]/g,''),cat=mem.f.ccat||'',arch=mem.f.carch,lt=mem.f.clit||'';
+  const list=db.books.filter(b=>(arch||!b.archived)&&(!cat||b.category===cat)&&(!lt||b.lit===lt)&&(!q||b.title.toLowerCase().includes(q)||b.authors.join(' ').toLowerCase().includes(q)||(qn&&b.isbn&&normIsbn(b.isbn).toLowerCase().includes(qn)))).sort((a,b)=>a.title.localeCompare(b.title,'ru'));
+  if(!list.length)return empty('Ничего не найдено. Проверьте запрос или выберите другую категорию.');
+  return '<div class="count">Найдено: '+list.length+'</div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Название и авторы</th><th>Издательство</th><th>Год</th><th>ISBN</th><th>Вид</th><th>Категория</th><th>Доступно / всего</th></tr></thead><tbody>'+
+    list.map(b=>{const t=copiesOf(b.id).length,a=availOf(b.id);
+      return '<tr class="click" data-act="book" data-id="'+b.id+'"><td class="mono">'+b.id+'</td><td><button type="button" class="linkbtn" data-act="book" data-id="'+b.id+'">'+esc(b.title)+'</button>'+(b.archived?' '+badge('mute','Архив'):'')+'<div class="sub-line">'+esc(b.authors.join(', '))+'</div></td><td>'+esc(b.publisher||'—')+'</td><td class="num">'+(b.year||'—')+'</td><td class="mono">'+esc(b.isbn||'—')+'</td><td>'+badge(b.lit==='Художественная'?'warn':'info',b.lit)+'</td><td>'+esc(b.category)+'</td><td class="num">'+(t?(a===0?'<span class="late">'+a+'</span>':a)+' / '+t:'<span class="muted">нет экземпляров</span>')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function copiesRes(){
+  const q=(mem.f.pq||'').trim().toLowerCase(),st=mem.f.pstatus||'';
+  const list=db.copies.filter(c=>(!st||c.status===st)&&(!q||c.inv.toLowerCase().includes(q)||book(c.bookId).title.toLowerCase().includes(q))).sort((a,b)=>a.inv.localeCompare(b.inv));
+  return '<div class="count">Найдено: '+list.length+'</div>'+copiesTable(list,true);
+}
+function readersRes(){
+  const q=(mem.f.rq||'').trim().toLowerCase(),st=mem.f.rstatus||'';
+  const list=db.readers.filter(r=>(!st||r.status===st)&&(!q||(r.fio+' '+r.ticket+' '+r.student).toLowerCase().includes(q))).sort((a,b)=>a.fio.localeCompare(b.fio,'ru'));
+  if(!list.length)return empty('Читатели не найдены. Проверьте ФИО или номер билета.');
+  return '<div class="count">Найдено: '+list.length+'</div><div class="tablewrap"><table><thead><tr><th>Читатель</th><th>№ формуляра</th><th>Тип</th><th>Студенческий билет</th><th>Группа</th><th>Регистрация</th><th>Статус</th><th>На руках</th><th></th></tr></thead><tbody>'+
+    list.map(r=>{const ls=loansOf(r.id).filter(l=>!l.returned),od=ls.filter(isOverdue).length;
+      return '<tr class="click" onclick="location.hash=\'reader-'+r.id+'\'"><td><a href="#reader-'+r.id+'"><strong>'+esc(r.fio)+'</strong></a></td><td class="mono">'+esc(r.ticket)+'</td><td>'+badge(r.kind==='Преподаватель'?'warn':'info',r.kind)+'</td><td class="mono">'+esc(r.student||'—')+'</td><td>'+esc(r.group||'—')+'</td><td class="num">'+fmtD(r.regDate)+'</td><td>'+badge(readerCls(r.status),r.status)+'</td><td class="num">'+ls.length+(od?' '+badge('bad','просрочено: '+od):'')+'</td><td><a class="btn sm" href="#reader-'+r.id+'">Формуляр</a></td></tr>';}).join('')+'</tbody></table></div>';
+}
+function journalRes(){
+  const q=(mem.f.jq||'').trim().toLowerCase();
+  const list=db.log.slice().reverse().filter(x=>!q||(x.action+' '+x.note+' '+typeLabel(x.type)+' '+x.user).toLowerCase().includes(q));
+  if(!list.length)return empty('Записей нет.');
+  return '<div class="count">Записей: '+list.length+'</div><div class="tablewrap"><table><thead><tr><th>Дата и время</th><th>Пользователь</th><th>Действие</th><th>Объект</th></tr></thead><tbody>'+
+    list.map(x=>'<tr><td class="num">'+fmtDT(x.at)+'</td><td>'+esc(x.user)+'</td><td><strong>'+esc(x.action)+'</strong>'+(x.note?'<div class="sub-line">'+esc(x.note)+'</div>':'')+'</td><td>'+typeLabel(x.type)+' <span class="mono">#'+x.refId+'</span></td></tr>').join('')+'</tbody></table></div>';
+}
+/* ---------- write-off: several copies at once ---------- */
+const invCmp=(a,b)=>a.inv.localeCompare(b.inv,'ru',{numeric:true});
+const woOk=c=>c&&(mem.woMode==='restore'?c.status==='Списан':c.status!=='Выдан'&&c.status!=='Списан');
+function woList(){
+  const q=(mem.f.woq||'').trim().toLowerCase(),lt=mem.f.wolit||'',st=mem.f.wost||'';
+  return db.copies.filter(c=>{if(!woOk(c))return false;const b=book(c.bookId);
+    return (!st||c.status===st)&&(!lt||b.lit===lt)&&(!q||c.inv.toLowerCase().includes(q)||b.title.toLowerCase().includes(q)||b.authors.join(' ').toLowerCase().includes(q));}).sort(invCmp);
+}
+function woRes(){
+  const list=woList();
+  if(!list.length)return empty(mem.woMode==='restore'?'Нет списанных экземпляров для возврата по этому запросу.':'Нет экземпляров для списания по этому запросу. Выданные книги сначала нужно вернуть.');
+  const selected=new Set(mem.wo);
+  return '<div class="count">Найдено: '+list.length+' · Нажмите на строку, чтобы выделить экземпляр. Выделенные строки подсвечиваются.</div><div class="tablewrap"><table><thead><tr><th>Инв. номер</th><th>Автор и заглавие</th><th>Вид</th><th>Год</th><th>Статус</th><th>Цена</th></tr></thead><tbody>'+ 
+    list.map(c=>{const b=book(c.bookId),on=selected.has(c.id);return '<tr class="wo-row'+(on?' wo-selected':'')+'" data-wo-row data-id="'+c.id+'" tabindex="0" role="checkbox" aria-checked="'+(on?'true':'false')+'"><td class="mono">'+esc(c.inv)+'</td><td>'+esc(b.authors.join(', '))+', '+esc(b.title)+'</td><td>'+esc(b.lit)+'</td><td class="num">'+(b.year||'—')+'</td><td>'+badge(copyCls(c.status),c.status)+'</td><td class="num">'+rub(c.price)+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function woUndoBatch(){
+  const undone=new Set(db.log.filter(x=>x.type==='writeoff_undo').map(x=>String(x.refId)));
+  return [...db.log].reverse().find(x=>x.type==='writeoff_batch'&&['Пакетное списание','Пакетный возврат в фонд'].includes(x.action)&&!undone.has(String(x.id)))||null;
+}
+function woUndoCount(batch){
+  try{const p=JSON.parse(batch.note||'{}');return Number(p.count)||((p.copies||[]).length);}catch(e){return 0;}
+}
+function woBar(){
+  const el=$('#wo-bar');if(!el)return;
+  mem.wo=new Set(Array.from(mem.wo).filter(id=>woOk(copy(id))));
+  const n=mem.wo.size,sum=Array.from(mem.wo).reduce((s,id)=>s+(copy(id).price||0),0),undo=woUndoBatch();
+  const primary=mem.woMode==='restore'?'Вернуть выбранные в фонд':'Списать выбранные';
+  el.innerHTML='<div><strong>Выбрано: '+n+'</strong> <span class="sub-line">'+(mem.woMode==='restore'?'для возврата в фонд':'на сумму '+rub(Math.round(sum*100)/100))+'</span></div><div class="btnrow"><button type="button" class="btn" data-act="wo-clear"'+(n?'':' disabled')+'>Снять выбор</button><button type="button" class="btn '+(mem.woMode==='restore'?'primary':'danger')+'" data-act="'+(mem.woMode==='restore'?'wo-restore':'wo-go')+'"'+(n?'':' disabled')+'>'+primary+'</button><button type="button" class="btn" data-act="wo-undo"'+(undo?'':' disabled title="Пока нет пакетной операции, которую можно отменить"')+'>Отменить последнее действие'+(undo?' ('+woUndoCount(undo)+')':'')+'</button></div>';
+}
+function woRefresh(){const r=$('#res');if(r)r.innerHTML=woRes();woBar();}
+function woConfirm(){
+  const ids=Array.from(mem.wo).filter(id=>woOk(copy(id)));
+  if(!ids.length){toast('Сначала выделите экземпляры.','bad');return;}
+  const sum=Math.round(ids.reduce((s,id)=>s+(copy(id).price||0),0)*100)/100;
+  const root=openModal('Списать экземпляры','<p>Будет списано: <b>'+ids.length+'</b> '+plural(ids.length,['экземпляр','экземпляра','экземпляров'])+' на сумму <b>'+rub(sum)+'</b>.</p><form class="form" novalidate>'+ 
+    fld('date','Дата списания','<input id="f-date" type="date" max="'+today()+'" value="'+esc(mem.woDate||today())+'">','Выберите дату, которая будет записана для всех выбранных экземпляров.')+
+    fld('docMode','Документы Word','<select id="f-docMode"><option value="combined">Один общий список на все экземпляры</option><option value="individual">Отдельный файл на каждый экземпляр (ZIP)</option></select>')+
+    fld('reason','Причина','<input id="f-reason" maxlength="250" list="wo-reasons" value="Устарела по содержанию и пришла в негодность"><datalist id="wo-reasons"><option value="Устарела по содержанию и пришла в негодность"><option value="Ветхость"><option value="Утеряна читателем"><option value="Повреждена"></datalist>')+
+    '<div class="alert bad" role="alert" hidden></div><div class="btnrow end"><button type="button" class="btn" data-cancel>Отмена</button><button type="submit" class="btn danger">Списать</button></div></form>');
+  $('[data-cancel]',root).onclick=closeModal;
+  $('form',root).onsubmit=async e=>{
+    e.preventDefault();const reason=val(root,'reason'),docMode=val(root,'docMode')||'combined',date=val(root,'date');
+    if(!date||date>today()){const er=$('[data-err="date"]',root);if(er)er.textContent=!date?'Укажите дату списания.':'Дата списания не может быть в будущем.';return;}
+    const res=await api('POST','/api/writeoff',{ids,date,reason});
+    if(!res.ok){showAlert($('.alert',root),res.errors);return;}
+    mem.woDate=date;await refresh();mem.wo.clear();closeModal();render();
+    const wordHref='/api/report/writeoff?from='+res.data.date+'&to='+res.data.date+'&fmt=docx'+(docMode==='individual'?'&mode=individual':'');
+    openModal('Списание выполнено','<p>Списано экземпляров: <b>'+res.data.count+'</b> (дата списания '+fmtD(res.data.date)+').</p><p class="sub-line">Документы можно скачать сразу:</p><div class="btnrow"><a class="btn primary" href="'+wordHref+'" download>'+(docMode==='individual'?'Скачать отдельные акты (ZIP)':'Скачать общий список (Word)')+'</a><a class="btn" href="/api/report/writeoff?from='+res.data.date+'&to='+res.data.date+'&fmt=xlsx" download>Excel</a><button type="button" class="btn" data-act="report-writeoff" data-d="'+res.data.date+'">Открыть отчёт</button></div>');
+  };
+}
+function woRestore(){
+  const ids=Array.from(mem.wo).filter(id=>copy(id)&&copy(id).status==='Списан');
+  if(!ids.length){toast('Сначала выделите списанные экземпляры.','bad');return;}
+  const names=ids.map(id=>copy(id).inv).slice(0,12).join(', ')+(ids.length>12?' и ещё '+(ids.length-12):'');
+  confirmBox('Вернуть экземпляры в фонд?','В фонд будут возвращены <b>'+ids.length+'</b> '+plural(ids.length,['экземпляр','экземпляра','экземпляров'])+': '+esc(names)+'. Их статус станет «В библиотеке», дата и причина списания будут очищены.','Вернуть в фонд',async()=>{
+    const res=await api('POST','/api/writeoff/restore',{ids});if(!res.ok){toast(res.errors[0],'bad');return;}
+    await refresh();mem.wo.clear();toast('Возвращено в фонд: '+res.data.count+'.');render();
+  });
+}
+function woUndo(){
+  const batch=woUndoBatch();if(!batch){toast('Нет списаний, которые можно отменить.','bad');return;}
+  const n=woUndoCount(batch);let d='';try{d=JSON.parse(batch.note||'{}').date||'';}catch(e){}
+  confirmBox('Отменить последнее действие?','Будет отменена операция «'+esc(batch.action)+'» от <b>'+fmtD(d)+'</b>: <b>'+n+'</b> '+plural(n,['экземпляр','экземпляра','экземпляров'])+'. Предыдущие статусы, даты и причины будут восстановлены. Продолжить?','Да, отменить действие',async()=>{
+    const res=await api('POST','/api/writeoff/undo',{batchId:batch.id});if(!res.ok){toast(res.errors[0],'bad');return;}
+    await refresh();mem.wo.clear();toast('Последнее действие отменено. Восстановлено экземпляров: '+res.data.count+'.');render();
+  },true);
+}
+function woPickRange(txt){
+  const cand=db.copies.filter(woOk);let hit=0;const miss=[];
+  txt.split(/[,;\s]+/).filter(Boolean).forEach(tok=>{
+    const m=tok.match(/^(\d+)[-–—](\d+)$/);let found;
+    if(m){const a=Math.min(+m[1],+m[2]),b=Math.max(+m[1],+m[2]);found=cand.filter(c=>/^\d+$/.test(c.inv)&&+c.inv>=a&&+c.inv<=b);}
+    else found=cand.filter(c=>c.inv.toLowerCase()===tok.toLowerCase());
+    if(!found.length)miss.push(tok);found.forEach(c=>{if(!mem.wo.has(c.id))hit++;mem.wo.add(c.id);});
+  });
+  woRefresh();
+  toast('Отмечено: '+hit+(miss.length?'. Не найдено или недоступно: '+miss.join(', '):'.'),miss.length&&!hit?'bad':'');
+}
+document.addEventListener('click',e=>{
+  const row=e.target.closest('[data-wo-row]');if(!row)return;
+  const id=+row.dataset.id;if(mem.wo.has(id))mem.wo.delete(id);else mem.wo.add(id);
+  row.classList.toggle('wo-selected',mem.wo.has(id));row.setAttribute('aria-checked',mem.wo.has(id)?'true':'false');woBar();
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-wo-row]')){e.preventDefault();e.target.click();}
+  if(e.key==='Enter'&&e.target.id==='wo-range'){e.preventDefault();woPickRange(e.target.value);}
+});
+
+/* ---------- reports: built on the server, shown here, exported to Word / Excel ---------- */
+const REP_TABS=[['receipt','Поступления'],['writeoff','Списание'],['fund','Сумма фонда'],['books','Книги'],['copies','Экземпляры'],['current','Текущие выдачи'],['overdue','Просроченные'],['history','История читателя']];
+const REP_HINT={receipt:'Экземпляры, поставленные на учёт в выбранный период. Можно скачать общий список или отдельный Word-файл на каждый экземпляр.',writeoff:'Экземпляры, списанные в выбранный период. Можно скачать общий список или отдельный Word-файл на каждый экземпляр.',fund:'Все экземпляры фонда, кроме списанных, на выбранную дату (по умолчанию — на сегодня).',
+  books:'Все книги каталога, по умолчанию по возрастанию ID.',copies:'Экземпляры; период — по дате постановки на учёт.',current:'Книги на руках; период — по дате выдачи.',overdue:'Просроченные возвраты; период — по сроку возврата.',history:'Все выдачи выбранного читателя; период — по дате выдачи.'};
+function repParams(fmt){
+  const f=mem.rf,t=mem.rtab,q=[];
+  if(t!=='books'){if(t!=='fund'&&f.from)q.push('from='+f.from);if(f.to)q.push('to='+f.to);}
+  if(['receipt','writeoff','fund','copies','books'].includes(t)&&f.lit)q.push('lit='+encodeURIComponent(f.lit));
+  if(['receipt','writeoff'].includes(t)&&f.mode==='individual')q.push('mode=individual');
+  if(t==='books')q.push('sort='+(f.sort||'id'));
+  if(t==='history'&&f.reader)q.push('reader='+f.reader);
+  q.push('fmt='+fmt);return q.join('&');
+}
+const repHref=fmt=>'/api/report/'+mem.rtab+'?'+repParams(fmt);
+function repPreset(p){
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth();let a,b;
+  if(p==='month'){a=new Date(y,m,1);b=new Date(y,m+1,0);}
+  else if(p==='prev'){a=new Date(y,m-1,1);b=new Date(y,m,0);}
+  else if(p==='quarter'){const q=Math.floor(m/3)*3;a=new Date(y,q,1);b=new Date(y,q+3,0);}
+  else if(p==='year'){a=new Date(y,0,1);b=new Date(y,11,31);}
+  else{mem.rf.from='';mem.rf.to='';return;}
+  mem.rf.from=iso(a);mem.rf.to=iso(b);
+}
+function repControls(){
+  const f=mem.rf,t=mem.rtab;let h='<div class="toolbar">';
+  if(t==='history')h+='<div class="field grow" id="rep-reader"></div>';
+  if(t!=='books'){
+    if(t!=='fund')h+='<div class="field"><label for="rf-from">С даты</label><input id="rf-from" type="date" data-rf="from" value="'+esc(f.from)+'"></div>';
+    h+='<div class="field"><label for="rf-to">'+(t==='fund'?'На дату':'По дату')+'</label><input id="rf-to" type="date" data-rf="to" value="'+esc(f.to)+'"></div>';
+  }
+  if(['receipt','writeoff','fund','copies','books'].includes(t))h+='<div class="field"><label for="rf-lit">Вид литературы</label><select id="rf-lit" data-rf="lit"><option value="">Любая</option><option'+(f.lit==='Художественная'?' selected':'')+'>Художественная</option><option'+(f.lit==='Учебная'?' selected':'')+'>Учебная</option></select></div>';
+  if(['receipt','writeoff'].includes(t))h+='<div class="field"><label for="rf-mode">Документы Word</label><select id="rf-mode" data-rf="mode"><option value="combined"'+(f.mode!=='individual'?' selected':'')+'>Один общий список</option><option value="individual"'+(f.mode==='individual'?' selected':'')+'>Отдельный файл на каждый экземпляр (ZIP)</option></select></div>';
+  if(t==='books')h+='<div class="field"><label for="rf-sort">Сортировка</label><select id="rf-sort" data-rf="sort"><option value="id"'+(f.sort!=='title'?' selected':'')+'>По ID</option><option value="title"'+(f.sort==='title'?' selected':'')+'>По названию</option></select></div>';
+  h+='</div>';
+  if(t!=='books')h+='<div class="presets"><span class="sub-line">Период:</span><button type="button" class="btn sm" data-act="rp" data-p="month">Этот месяц</button><button type="button" class="btn sm" data-act="rp" data-p="prev">Прошлый месяц</button><button type="button" class="btn sm" data-act="rp" data-p="quarter">Квартал</button><button type="button" class="btn sm" data-act="rp" data-p="year">Год</button><button type="button" class="btn sm" data-act="rp" data-p="all">Всё время</button></div>';
+  h+='<div class="btnrow"><span class="sub-line">Скачать отчёт:</span><a class="btn primary sm" data-exp="docx" href="'+repHref('docx')+'" download>'+(f.mode==='individual'&&['receipt','writeoff'].includes(t)?'Отдельные Word-файлы (ZIP)':'Word (.docx)')+'</a><a class="btn sm" data-exp="xlsx" href="'+repHref('xlsx')+'" download>Excel (.xlsx)</a></div>';
+  return h;
+}
+function repTable(rep){
+  const fv=(c,v)=>v===''||v==null?'—':c.t==='money'?Number(v).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):c.t==='date'?fmtD(String(v).slice(0,10)):esc(v);
+  const head='<div class="count"><strong>'+esc(rep.title)+'</strong> · '+esc(rep.period)+' · строк: '+rep.rows.length+'</div>';
+  if(!rep.rows.length)return head+empty('За выбранный период записей нет.');
+  const money=n=>Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
+  let h=head+'<div class="tablewrap"><table><thead><tr>'+rep.cols.map(c=>'<th'+(c.t==='text'?'':' class="num"')+'>'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>'+
+    rep.rows.map(r=>'<tr>'+rep.cols.map((c,j)=>'<td class="'+(c.t==='text'?'':'num ')+(c.k==='inv'?'mono':'')+'">'+fv(c,r[j])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  if(rep.totals&&rep.totals.sum!==undefined)h+='<div class="summary"><span>Итого: <b>'+rep.totals.count+'</b> шт. на сумму <b>'+money(rep.totals.sum)+'</b></span>'+(rep.by_lit||[]).map(b=>'<span>'+esc(b.lit)+': <b>'+b.count+'</b> шт. — <b>'+money(b.sum)+'</b></span>').join('')+'</div>';
+  if(rep.note)h+='<p class="hint">'+esc(rep.note)+'</p>';
+  return h;
+}
+async function loadReport(){
+  const host=$('#res');if(!host)return;
+  const tab=mem.rtab,tok=++mem.rtoken,noReader=tab==='history'&&!mem.rf.reader;
+  $$('[data-exp]').forEach(a=>{a.hidden=noReader;a.href=repHref(a.dataset.exp);if(a.dataset.exp==='docx')a.textContent=(['receipt','writeoff'].includes(tab)&&mem.rf.mode==='individual')?'Отдельные Word-файлы (ZIP)':'Word (.docx)';});
+  if(noReader){host.innerHTML=empty('Начните вводить ФИО или номер формуляра читателя — и выберите его из списка.');return;}
+  host.innerHTML=empty('Загрузка…');
+  const r=await api('GET','/api/report/'+tab+'?'+repParams('json'));
+  if(tok!==mem.rtoken||mem.rtab!==tab||!$('#res'))return;
+  $('#res').innerHTML=r.ok?repTable(r.data):'<div class="alert bad" role="alert">'+esc(r.errors[0])+'</div>';
+}
+document.addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.rf;if(!k||!$('#res'))return;
+  mem.rf[k]=e.target.value;loadReport();
+});
+
+const pages={
+  home:{html(){
+    const s=stats(),total=s.total||1,od=db.loans.filter(isOverdue).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,6);
+    const parts=[['В библиотеке',s.avail,'ok'],['Выдан',s.out,'info'],['Утерян',s.lost,'bad'],['Списан',s.wo,'mute']];
+    const dt=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    return head('Сводка',esc(dt),'<button type="button" class="btn" data-act="goto" data-to="desk">Принять возврат</button><button type="button" class="btn primary" data-act="goto" data-to="desk">Оформить выдачу</button>')+
+      '<div class="stats">'+tile('Доступно',s.avail,'из '+s.total+' экземпляров','',null)+tile('Выдано',s.out,plural(s.out,['экземпляр','экземпляра','экземпляров'])+' на руках','',null)+
+      tile('Просрочено',s.overdue,s.overdue?'открыть список':'всё в сроках',s.overdue?'attn':'','report-overdue')+tile('Утеряно и списано',s.lost+s.wo,s.lost+' утеряно · '+s.wo+' списано','',null)+
+      tile('Книг в каталоге',s.books,'записей без архива','',null)+tile('Читателей',s.readers,'в картотеке','',null)+'</div>'+
+      '<section class="card panel"><h2>Состояние фонда</h2><div class="fundbar" role="img" aria-label="Распределение экземпляров по статусам">'+parts.filter(p=>p[1]).map(p=>'<span title="'+p[0]+': '+p[1]+'" style="width:'+(p[1]/total*100)+'%;background:var(--'+p[2]+')"></span>').join('')+'</div>'+
+      '<div class="legend">'+parts.map(p=>'<span><i style="background:var(--'+p[2]+')"></i>'+p[0]+' — '+p[1]+'</span>').join('')+'</div></section>'+
+      '<div class="cols"><section><div class="section-h"><h2>Просроченные возвраты</h2><button type="button" class="linkbtn" data-act="report-overdue">Все</button></div>'+
+      (od.length?'<div class="tablewrap"><table><thead><tr><th>Читатель</th><th>Инв. номер</th><th>Вернуть до</th></tr></thead><tbody>'+od.map(l=>'<tr><td><a href="#reader-'+l.readerId+'">'+esc(reader(l.readerId).fio)+'</a><div class="sub-line">'+esc(book(copy(l.copyId).bookId).title)+'</div></td><td class="mono">'+esc(copy(l.copyId).inv)+'</td><td class="num late">'+fmtD(l.due)+'</td></tr>').join('')+'</tbody></table></div>':empty('Просроченных выдач нет.'))+'</section>'+
+      '<section><div class="section-h"><h2>Последние действия</h2><a href="#journal">Журнал</a></div><div class="tablewrap"><table style="min-width:0"><tbody>'+
+      db.log.slice(-6).reverse().map(x=>'<tr><td><strong>'+esc(x.action)+'</strong><div class="sub-line">'+esc(x.note)+'</div></td><td class="num sub-line">'+fmtDT(x.at)+'</td></tr>').join('')+'</tbody></table></div></section></div>';
+  }},
+  catalog:{res:catalogRes,html(){
+    return head('Каталог','Библиографические записи. Физические экземпляры учитываются отдельно.','<button type="button" class="btn primary" data-act="book-new">Добавить книгу</button>')+
+      '<div class="toolbar"><div class="field grow"><label class="sr" for="cq">Поиск</label><input id="cq" type="search" data-f="cq" placeholder="Название, автор или ISBN" value="'+esc(mem.f.cq||'')+'"></div>'+
+      '<div class="field"><label class="sr" for="ccat">Категория</label><select id="ccat" data-f="ccat"><option value="">Все категории</option>'+allCats().map(c=>'<option'+(mem.f.ccat===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label class="sr" for="clit">Вид литературы</label><select id="clit" data-f="clit"><option value="">Любая литература</option><option'+(mem.f.clit==='Учебная'?' selected':'')+'>Учебная</option><option'+(mem.f.clit==='Художественная'?' selected':'')+'>Художественная</option></select></div>'+
+      '<label class="check"><input type="checkbox" data-f="carch"'+(mem.f.carch?' checked':'')+'> Показывать архив</label></div><div id="res">'+catalogRes()+'</div>';
+  }},
+  copies:{res:copiesRes,html(){
+    const st=mem.f.pstatus||'';
+    return head('Экземпляры','Каждый физический экземпляр имеет уникальный инвентарный номер и свой статус.')+
+      '<div class="chips"><button type="button" class="chip" aria-pressed="'+(!st)+'" data-act="chip" data-k="pstatus" data-v="">Все<b>'+db.copies.length+'</b></button>'+
+      STATUSES.map(s=>'<button type="button" class="chip" aria-pressed="'+(st===s)+'" data-act="chip" data-k="pstatus" data-v="'+s+'">'+s+'<b>'+db.copies.filter(c=>c.status===s).length+'</b></button>').join('')+'</div>'+
+      '<div class="toolbar"><div class="field grow"><label class="sr" for="pq">Поиск</label><input id="pq" type="search" data-f="pq" placeholder="Инвентарный номер или название книги" value="'+esc(mem.f.pq||'')+'"></div></div><div id="res">'+copiesRes()+'</div>';
+  }},
+  readers:{res:readersRes,html(){
+    return head('Читатели','Картотека читателей: студенты и преподаватели.','<button type="button" class="btn primary" data-act="reader-new">Зарегистрировать читателя</button>')+
+      '<div class="toolbar"><div class="field grow"><label class="sr" for="rq">Поиск</label><input id="rq" type="search" data-f="rq" placeholder="ФИО, номер формуляра или студенческого билета" value="'+esc(mem.f.rq||'')+'"></div>'+
+      '<div class="field"><label class="sr" for="rst">Статус</label><select id="rst" data-f="rstatus"><option value="">Любой статус</option><option'+(mem.f.rstatus==='Активен'?' selected':'')+'>Активен</option><option'+(mem.f.rstatus==='Неактивен'?' selected':'')+'>Неактивен</option></select></div></div><div id="res">'+readersRes()+'</div>';
+  }},
+  reader:{html(id){
+    const r=reader(id);if(!r)return head('Читатель не найден','')+empty('Такой карточки нет. <a href="#readers">Вернуться к списку</a>');
+    const ls=loansOf(id).slice().sort((a,b)=>a.issued.localeCompare(b.issued)),cur=ls.filter(l=>!l.returned),hist=ls.filter(l=>l.returned).reverse(),od=cur.filter(isOverdue);
+    const parts=String(r.fio||'').trim().split(/\s+/),sur=parts[0]||'',rest=parts.slice(1).join(' ');
+    const cells=s=>String(s==null?'':s).split('').map(c=>'<span class="cell">'+esc(c)+'</span>').join('');
+    const line=(l,v,cls)=>'<div class="f-line'+(v?'':' blank')+(String(l).length>24?' long':'')+(cls?' '+cls:'')+'"><span class="l">'+l+'</span><span class="v">'+(v?esc(v):'')+'</span></div>';
+    const ledger=(list,act,min,kind)=>{
+      const rows=list.map((l,i)=>{const c=copy(l.copyId),b=book(c.bookId),s=loanStatus(l),late=isOverdue(l),dd=overdueDays(l);
+        const mark=late?'<span class="mark late">просрочено: '+dd+' '+plural(dd,['день','дня','дней'])+'</span>':'<span class="mark'+(l.returned&&s[0]==='ok'?' okm':'')+'">'+esc(s[1])+'</span>';
+        return '<tr class="filled"><td class="n">'+(i+1)+'</td><td class="inv">'+esc(c.inv)+'</td><td>'+esc(b.title)+'<span class="au">'+esc(b.authors.join(', '))+'</span></td><td class="d">'+fmtD(l.issued)+'</td><td class="d">'+fmtD(l.due)+'</td><td class="d">'+(l.returned?fmtD(l.returned):'')+mark+(act&&!l.returned?'<button type="button" class="btn" data-act="return" data-loan="'+l.id+'">Принять возврат</button>':'')+'</td></tr>';}).join('');
+      let pad='';for(let i=list.length;i<min;i++)pad+='<tr aria-hidden="true"><td class="n">'+(i+1)+'</td><td></td><td></td><td></td><td></td><td></td></tr>';
+      return '<div class="ledger-wrap"><table class="ledger"><thead><tr><th>№</th><th>Инв. №</th><th>Автор и заглавие книги</th><th>Дата выдачи</th><th>Вернуть до</th><th>Возвращена / отметка</th></tr></thead><tbody>'+rows+pad+'</tbody></table></div>'+(list.length?'':'<p class="sr">'+kind+': записей нет.</p>');
+    };
+    return '<a class="back" href="#readers">← Читатели</a>'+
+      (r.status!=='Активен'?'<div class="alert warn">Читатель неактивен: оформить выдачу нельзя, пока статус не изменён.</div>':'')+
+      '<div class="btnrow sheets-actions"><button type="button" class="btn primary" data-act="issue" data-reader="'+r.id+'">Выдать книгу</button><button type="button" class="btn" data-act="reader-edit" data-id="'+r.id+'">Редактировать карточку</button><button type="button" class="btn" data-act="print">Распечатать формуляр</button></div>'+
+      '<div class="sheets">'+
+      '<article class="sheet front" aria-label="Электронный формуляр читателя">'+(r.status!=='Активен'?'<span class="f-stamp">'+esc(r.status)+'</span>':'')+
+        '<h1 class="f-title">Формуляр читателя</h1>'+
+        '<div class="f-grid"><div class="f-row"><span>№</span>'+cells(r.ticket)+'</div><div class="f-row"><span>Год</span>'+(r.years||[]).concat(['','','','']).slice(0,4).map(y=>'<span class="cell">'+esc(y)+'</span>').join('')+'</div></div>'+
+        line('Фамилия',sur)+line('Имя, Отчество',rest)+line('Год рождения',r.birthYear)+line('Национальность',r.nationality)+
+        line('Образование',r.education)+line('Профессия',r.profession)+line('Учебное заведение (если учится)',r.school)+
+        line('Домашний адрес, телефон',[r.address,r.phone].filter(Boolean).join(', '))+line('Паспорт, серия',r.passport)+line('Кем и когда выдан',r.passportIssued)+
+        line('Состоит ли читателем библиотеки с',r.readerSince)+
+        line('Читатель',r.kind)+(r.kind==='Преподаватель'?(r.group?line('Отделение / кафедра',r.group):''):line('Студенческий билет №',r.student)+line('Группа',r.group))+line('Дата регистрации',fmtD(r.regDate))+line('Статус читателя',r.status)+
+        '<div class="f-sign"><div class="f-line"><span class="l">Правила библиотеки обязуюсь</span></div>'+line('выполнять','')+'<div class="cap">подпись читателя</div></div>'+
+        '<div class="f-stats"><span>На руках: <b>'+cur.length+'</b></span><span>Просрочено: <b class="'+(od.length?'late':'')+'">'+od.length+'</b></span><span>Возвращено: <b>'+hist.length+'</b></span></div>'+
+      '</article>'+
+      '<article class="sheet sheet-back" aria-label="Выдачи читателя">'+
+        '<section><h2>Текущие выдачи <span>на руках: '+cur.length+'</span></h2>'+ledger(cur,true,6,'Текущие выдачи')+'</section>'+
+        '<section><h2>История завершённых выдач <span>всего: '+hist.length+'</span></h2>'+ledger(hist,false,8,'История выдач')+'</section>'+
+      '</article></div>';
+  }},
+  desk:{html(){
+    return head('Выдача и возврат','Операции выполняются целиком: статус экземпляра и запись выдачи меняются вместе.')+
+      '<div class="cols"><section class="card panel"><h2>Выдача</h2><div id="issue-host"></div></section><section class="card panel"><h2>Возврат</h2><p class="sub-line">Сначала выберите название книги, затем инвентарный номер экземпляра. Через формуляр читателя тоже можно принять возврат.</p><div id="return-host" class="form"></div></section></div>';
+  },mount(){mountIssue($('#issue-host'));mountReturn($('#return-host'));}},
+  writeoff:{res:woRes,html(){
+    const restoring=mem.woMode==='restore';
+    return head('Списание и возврат в фонд','Выделяйте экземпляры нажатием на строку — выбранные строки подсвечиваются. Выданные экземпляры сначала нужно принять обратно.')+
+      '<div class="wo-mode" role="group" aria-label="Режим работы"><button type="button" class="chip" aria-pressed="'+(!restoring)+'" data-act="wo-mode" data-mode="writeoff">Списание</button><button type="button" class="chip" aria-pressed="'+restoring+'" data-act="wo-mode" data-mode="restore">Возврат в фонд</button></div>'+
+      '<div class="toolbar"><div class="field grow"><label class="sr" for="woq">Поиск</label><input id="woq" type="search" data-f="woq" placeholder="Инвентарный номер, название или автор" value="'+esc(mem.f.woq||'')+'"></div>'+
+      '<div class="field"><label class="sr" for="wolit">Вид литературы</label><select id="wolit" data-f="wolit"><option value="">Любая литература</option><option'+(mem.f.wolit==='Учебная'?' selected':'')+'>Учебная</option><option'+(mem.f.wolit==='Художественная'?' selected':'')+'>Художественная</option></select></div>'+
+      '<div class="field"><label class="sr" for="wost">Статус</label><select id="wost" data-f="wost">'+(restoring?'<option value="Списан" selected>Списан</option>':'<option value="">Любой статус</option><option'+(mem.f.wost==='В библиотеке'?' selected':'')+'>В библиотеке</option><option'+(mem.f.wost==='Утерян'?' selected':'')+'>Утерян</option>')+'</select></div></div>'+
+      '<div class="toolbar"><div class="field grow"><label class="sr" for="wo-range">Выделить по инвентарным номерам</label><input id="wo-range" placeholder="Выделить номера: 1068-1077, 1080, 7705"></div><button type="button" class="btn" data-act="wo-range">Выделить</button></div>'+
+      '<div id="res">'+woRes()+'</div><div id="wo-bar" class="card panel wo-bar"></div>';
+  },mount(){woBar();}},
+  reports:{html(){
+    const s=stats();
+    return head('Отчёты','Отчёты строятся на сервере в момент открытия; любой можно скачать в Word или Excel.')+
+      '<div class="summary"><span>Всего экземпляров: <b>'+s.total+'</b></span><span>Доступно: <b>'+s.avail+'</b></span><span>Выдано: <b>'+s.out+'</b></span><span>Утеряно: <b>'+s.lost+'</b></span><span>Списано: <b>'+s.wo+'</b></span></div>'+
+      '<div class="tabs" role="tablist">'+REP_TABS.map(t=>'<button type="button" role="tab" class="tab" aria-selected="'+(mem.rtab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+
+      '<p class="sub-line">'+esc(REP_HINT[mem.rtab]||'')+'</p>'+repControls()+'<div id="res"></div>';
+  },mount(){
+    if(mem.rtab==='history'){
+      const rp=picker($('#rep-reader'),{ph:'Читатель: введите ФИО или номер формуляра',render:readerLine,
+        find:q=>{q=q.toLowerCase();return db.readers.filter(r=>!q||(r.fio+' '+r.ticket+' '+r.student).toLowerCase().includes(q)).sort((a,b)=>a.fio.localeCompare(b.fio,'ru'));},
+        onSet:it=>{if(mem.rf.reader!==it.id){mem.rf.reader=it.id;loadReport();}},onClear:()=>{mem.rf.reader=null;loadReport();}});
+      const r0=mem.rf.reader&&reader(mem.rf.reader);if(r0)rp.set(r0);
+    }
+    loadReport();
+  }},
+  journal:{res:journalRes,html(){
+    return head('Журнал действий','Записи журнала нельзя изменить или удалить из интерфейса.')+
+      '<div class="toolbar"><div class="field grow"><label class="sr" for="jq">Поиск</label><input id="jq" type="search" data-f="jq" placeholder="Действие, объект или комментарий" value="'+esc(mem.f.jq||'')+'"></div></div><div id="res">'+journalRes()+'</div>';
+  }}
+};
+
+/* ---------- actions ---------- */
+function go(h){if(location.hash.slice(1)===h)render();else location.hash=h;}
+const actions={
+  'book':d=>showBook(+d.id),
+  'book-new':()=>bookForm(),
+  'book-edit':d=>bookForm(book(+d.id)),
+  'book-archive':async d=>{const b=book(+d.id),res=await api('POST','/api/books/'+b.id+'/archive');if(!res.ok){toast(res.errors[0],'bad');return;}await refresh();toast(book(b.id).archived?'Книга отправлена в архив.':'Книга возвращена в каталог.');closeModal();render();showBook(b.id);},
+  'book-delete':d=>{const b=book(+d.id);if(copiesOf(b.id).length)return;confirmBox('Удалить книгу?','Запись «'+esc(b.title)+'» будет удалена. У неё нет экземпляров и истории выдач.','Удалить',async()=>{const res=await api('DELETE','/api/books/'+b.id);if(!res.ok){toast(res.errors[0],'bad');return;}await refresh();toast('Книга удалена.');render();},true);},
+  'copies-add':d=>copiesForm(+d.id),
+  'copy-edit':d=>copyForm(+d.id,d.from),
+  'copy-restore':d=>{const c=copy(+d.id);if(!c)return;confirmBox('Вернуть экземпляр в фонд?','Экземпляр <b>'+esc(c.inv)+'</b> («'+esc(book(c.bookId).title)+'») снова станет доступен для выдачи.','Вернуть',async()=>{const res=await api('POST','/api/copies/'+c.id+'/restore');if(!res.ok){toast(res.errors[0],'bad');return;}await refresh();closeModal();toast('Экземпляр '+c.inv+' возвращён в фонд.');render();if(d.from==='book'&&book(c.bookId))showBook(c.bookId);});},
+  'copy-delete':d=>{const c=copy(+d.id);if(!c)return;
+    if(copyHasLoans(c.id)){toast('Экземпляр уже выдавался — удалить нельзя. Поставьте статус «Списан».','bad');return;}
+    confirmBox('Удалить экземпляр?','Экземпляр <b>'+esc(c.inv)+'</b> («'+esc(book(c.bookId).title)+'») будет удалён. Это нельзя отменить; запись об удалении останется в журнале.','Удалить',async()=>{
+      const res=await api('DELETE','/api/copies/'+c.id);if(!res.ok){toast(res.errors[0],'bad');return;}
+      await refresh();toast('Экземпляр '+c.inv+' удалён.');render();if(d.from==='book'&&book(c.bookId))showBook(c.bookId);},true);},
+  'g-book':d=>gBook(+d.id),
+  'g-clear':()=>{G.card=null;G.stu='';G.fio='';renderGuest();},
+  'print':()=>window.print(),
+  'reader-new':()=>readerForm(),
+  'reader-edit':d=>readerForm(reader(+d.id)),
+  'issue':d=>issueModal(+d.reader),
+  'return':d=>returnModal(+d.loan),
+  'chip':d=>{mem.f[d.k]=d.v;render();},
+  'tab':d=>{mem.rtab=d.t;render();},
+  'rp':d=>{repPreset(d.p);render();},
+  'wo-range':()=>woPickRange(($('#wo-range')||{}).value||''),
+  'wo-clear':()=>{mem.wo.clear();woRefresh();},
+  'wo-go':()=>woConfirm(),
+  'wo-restore':()=>woRestore(),
+  'wo-undo':()=>woUndo(),
+  'wo-mode':d=>{if(mem.woMode!==d.mode){mem.woMode=d.mode;mem.wo.clear();mem.f.wost='';render();}},
+  'report-writeoff':d=>{closeModal();mem.rtab='writeoff';mem.rf.from=d.d;mem.rf.to=d.d;go('reports');},
+  'goto':d=>go(d.to),
+  'report-overdue':()=>{mem.rtab='overdue';mem.rf.from='';mem.rf.to='';go('reports');},
+  'logout':async()=>{await api('POST','/api/logout');setAuth(false);$('#app').innerHTML='';render();},
+  'reset':()=>confirmBox('Сбросить демо-данные?','Все изменения будут потеряны, и данные вернутся к исходному набору.','Сбросить',async()=>{const res=await api('POST','/api/reset');if(!res.ok){toast(res.errors[0],'bad');return;}await refresh();mem.f={};toast('Демо-данные восстановлены (копия базы сохранена).');render();},true)
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=actions[t.dataset.act];if(a){e.preventDefault();a(t.dataset,t);}});
+function fchg(e){const k=e.target.dataset&&e.target.dataset.f;if(!k)return;if(e.type==='change'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox')return;mem.f[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;const r=$('#res');if(r&&mem.cur&&mem.cur.res)r.innerHTML=mem.cur.res(mem.param);}
+document.addEventListener('input',fchg);document.addEventListener('change',fchg);
+
+/* ---------- guest (student) portal: read-only ---------- */
+const G={cat:null,card:null,stu:'',q:'',cf:'',lf:'',av:false};
+const gAvail=b=>b.copies.filter(c=>c.status==='В библиотеке').length;
+const days=n=>n+' '+plural(n,['день','дня','дней']);
+async function gLoad(){const r=await api('GET','/api/guest/catalog');if(r.ok)G.cat=r.data;return r.ok;}
+function gCatRes(){
+  const q=G.q.trim().toLowerCase(),qn=q.replace(/[-\s]/g,'');
+  const list=G.cat.books.filter(b=>(!G.cf||b.category===G.cf)&&(!G.lf||b.lit===G.lf)&&(!G.av||gAvail(b)>0)&&(!q||b.title.toLowerCase().includes(q)||b.authors.join(' ').toLowerCase().includes(q)||(qn&&b.isbn&&normIsbn(b.isbn).toLowerCase().includes(qn))));
+  if(!list.length)return empty('Ничего не найдено. Проверьте запрос или выберите другую категорию.');
+  return '<div class="count">Найдено: '+list.length+'</div><div class="tablewrap"><table><thead><tr><th>Название, авторы и наличие</th><th>Вид / категория</th><th>Год</th></tr></thead><tbody>'+
+    list.map(b=>{const t=b.copies.length,a=gAvail(b);
+      return '<tr class="click" data-act="g-book" data-id="'+b.id+'"><td><button type="button" class="linkbtn" data-act="g-book" data-id="'+b.id+'">'+esc(b.title)+'</button><div class="sub-line">'+esc(b.authors.join(', '))+'</div><div style="margin-top:6px">'+
+      (!t?'<span class="muted">нет экземпляров</span>':a>0?badge('ok','доступно '+a+' из '+t):badge('bad','все выданы (0 из '+t+')'))+'</div></td><td>'+esc(b.lit)+'<div class="sub-line">'+esc(b.category)+'</div></td><td class="num">'+(b.year||'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function gBook(id){
+  const b=G.cat.books.find(x=>x.id===id);if(!b)return;
+  const rows=b.copies.map(c=>'<tr><td class="mono">'+esc(c.inv)+'</td><td>'+badge(copyCls(c.status),c.status)+'</td><td class="num">'+(c.status==='Выдан'&&c.due?'вернут до '+fmtD(c.due):'можно взять')+'</td></tr>').join('');
+  openModal(b.title,'<dl class="facts"><div><dt>Автор(ы)</dt><dd>'+esc(b.authors.join(', '))+'</dd></div><div><dt>Издательство</dt><dd>'+esc(b.publisher||'—')+'</dd></div><div><dt>Год</dt><dd>'+(b.year||'—')+'</dd></div><div><dt>ISBN</dt><dd class="mono">'+esc(b.isbn||'—')+'</dd></div><div><dt>Категория</dt><dd>'+esc(b.category)+'</dd></div></dl>'+
+    (b.description?'<p class="muted">'+esc(b.description)+'</p>':'')+
+    '<div class="summary"><span>Всего экземпляров: <b>'+b.copies.length+'</b></span><span>Доступно: <b>'+gAvail(b)+'</b></span></div>'+
+    '<div><div class="section-h"><h3>Экземпляры</h3></div>'+(b.copies.length?'<div class="tablewrap"><table><thead><tr><th>Инв. номер</th><th>Статус</th><th>Наличие</th></tr></thead><tbody>'+rows+'</tbody></table></div>':empty('Экземпляров пока нет.'))+'</div>'+
+    '<p class="hint">Чтобы взять книгу, назовите её инвентарный номер библиотекарю.</p>',{wide:true});
+}
+function gPageCatalog(){
+  const cats=Array.from(new Set(G.cat.books.map(b=>b.category))).sort((a,b)=>a.localeCompare(b,'ru'));
+  return head('Каталог','Можно смотреть книги и наличие экземпляров.')+
+    '<div class="toolbar"><div class="field grow"><label class="sr" for="gq">Поиск</label><input id="gq" type="search" data-gf="q" placeholder="Название, автор или ISBN" value="'+esc(G.q)+'"></div>'+
+    '<div class="field"><label class="sr" for="gcat">Категория</label><select id="gcat" data-gf="cf"><option value="">Все категории</option>'+cats.map(c=>'<option'+(G.cf===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label class="sr" for="glit">Вид литературы</label><select id="glit" data-gf="lf"><option value="">Любая литература</option><option'+(G.lf==='Учебная'?' selected':'')+'>Учебная</option><option'+(G.lf==='Художественная'?' selected':'')+'>Художественная</option></select></div>'+
+    '<label class="check"><input type="checkbox" data-gf="av"'+(G.av?' checked':'')+'> Только доступные</label></div><div id="gres">'+gCatRes()+'</div>';
+}
+function gLoanTable(list,T,hist){
+  if(!list.length)return empty(hist?'Завершённых выдач пока нет.':'Сейчас на руках ничего нет.');
+  return '<div class="tablewrap"><table><thead><tr><th>Книга</th><th>Инв. №</th><th>Выдана</th><th>Вернуть до</th><th>'+(hist?'Возвращена':'Статус')+'</th></tr></thead><tbody>'+list.map(l=>{
+    const late=!l.returned&&l.due<T,left=daysBetween(T,l.due);
+    const st=hist?fmtD(l.returned):late?badge('bad','Просрочена: '+days(-left))+'':badge('info','Выдана')+'<div class="sub-line">'+(left===0?'срок — сегодня':'осталось '+days(left))+'</div>';
+    return '<tr><td>'+esc(l.title)+'<div class="sub-line">'+esc(l.authors.join(', '))+'</div></td><td class="mono">'+esc(l.inv)+'</td><td class="num">'+fmtD(l.issued)+'</td><td class="num'+(late?' late':'')+'">'+fmtD(l.due)+'</td><td class="num">'+st+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function gCardHtml(){
+  const d=G.card,r=d.reader,T=d.serverDate,cur=d.loans.filter(l=>!l.returned),hist=d.loans.filter(l=>l.returned),od=cur.filter(l=>l.due<T);
+  const fact=(k,v)=>'<div><dt>'+k+'</dt><dd>'+(v?esc(v):'—')+'</dd></div>';
+  return head(esc(r.fio),'Формуляр № '+esc(r.ticket)+' · '+esc((r.kind||'Студент').toLowerCase())+(r.kind==='Преподаватель'?(r.group?' · '+esc(r.group):''):' · студенческий '+esc(r.student)+' · группа '+esc(r.group)),'<button type="button" class="btn" data-act="g-clear">Другой номер</button>')+
+    (r.status!=='Активен'?'<div class="alert warn">Ваш читательский статус: «'+esc(r.status)+'». Выдача книг приостановлена — обратитесь к библиотекарю.</div>':'')+
+    (od.length?'<section class="debt" role="alert"><h2>Задолженность: '+od.length+' '+plural(od.length,['книга','книги','книг'])+'</h2><p>Верните просроченные книги в библиотеку.</p><ul>'+od.map(l=>'<li><b>'+esc(l.title)+'</b> <span class="mono">'+esc(l.inv)+'</span> — срок был '+fmtD(l.due)+', просрочено '+days(daysBetween(l.due,T))+'</li>').join('')+'</ul></section>':'<div class="okbox">✓ Задолженностей нет</div>')+
+    '<div class="stats">'+tile('На руках',cur.length,plural(cur.length,['книга','книги','книг'])+' сейчас','',null)+tile('Просрочено',od.length,od.length?'нужно вернуть':'всё в сроках',od.length?'attn':'',null)+tile('Возвращено',hist.length,'за всё время','',null)+'</div>'+
+    '<section><div class="section-h"><h2>Текущие выдачи</h2></div>'+gLoanTable(cur.slice().sort((a,b)=>a.due.localeCompare(b.due)),T,false)+'</section>'+
+    '<section><div class="section-h"><h2>Формуляр читателя</h2></div><dl class="facts">'+fact('ФИО',r.fio)+fact('Номер формуляра',r.ticket)+fact('Читатель',r.kind)+(r.kind==='Преподаватель'?'':fact('Студенческий билет №',r.student)+fact('Группа',r.group))+fact('Дата регистрации',fmtD(r.regDate))+fact('Статус',r.status)+fact('Год рождения',r.birthYear)+fact('Национальность',r.nationality)+fact('Образование',r.education)+fact('Профессия',r.profession)+fact('Учебное заведение',r.school)+fact('Читатель библиотеки с',r.readerSince)+'</dl>'+
+   
+    '<section><div class="section-h"><h2>История выдач</h2></div>'+gLoanTable(hist,T,true)+'</section>';
+}
+function gPageCard(){
+  if(G.card)return gCardHtml();
+  return head('Мой формуляр','Введите ФИО и номер формуляра')+
+    '<form class="gcard-form" novalidate data-gform><div class="field"><label for="gfio">ФИО</label><input id="gfio" name="fio" autocomplete="name" placeholder="Иванов Иван Иванович " value="'+esc(G.fio||'')+'"></div><div class="field"><label for="gst">Номер формуляра</label><input id="gst" name="ticket" autocomplete="off" placeholder="ЧБ-2024-001" value="'+esc(G.stu)+'"></div><button class="btn primary" type="submit">Показать формуляр</button></form><div class="alert bad" role="alert" hidden data-galert></div>';
+}
+async function renderGuest(){
+  closeModal();
+  const card=location.hash==='#guest-card';
+  $('#app').innerHTML='<div class="gshell"><header class="gtop"><a class="brand" href="#guest"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>LibraryTrack</a><span class="gbadge">Гостевой доступ</span>'+
+    '<nav class="gnav" aria-label="Разделы"><a href="#guest" class="'+(card?'':'active')+'">Каталог</a><a href="#guest-card" class="'+(card?'active':'')+'">Мой формуляр</a></nav><span class="grow"></span><a class="linkbtn" href="#login">Вход для сотрудников</a></header><main class="gmain" id="gmain"></main></div>';
+  const m=$('#gmain');
+  if(card){m.innerHTML=gPageCard();return;}
+  if(!G.cat){m.innerHTML=empty('Загрузка каталога…');const ok=await gLoad();if(m!==$('#gmain'))return;if(!ok){m.innerHTML=empty('Не удалось загрузить каталог. Обновите страницу.');return;}}
+  m.innerHTML=gPageCatalog();
+}
+function gchg(e){const k=e.target.dataset&&e.target.dataset.gf;if(!k)return;if(e.type==='change'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox')return;G[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;const r=$('#gres');if(r)r.innerHTML=gCatRes();}
+document.addEventListener('input',gchg);document.addEventListener('change',gchg);
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest&&e.target.closest('[data-gform]');if(!f)return;e.preventDefault();
+  const num=f.elements.ticket.value.trim(),fio=f.elements.fio.value.trim(),al=$('[data-galert]');G.stu=num;G.fio=fio;
+  if(!fio){showAlert(al,['Введите ФИО.']);return;}
+  if(!num){showAlert(al,['Введите номер формуляра.']);return;}
+  const b=$('button',f);b.disabled=true;const r=await api('POST','/api/guest/reader',{ticket:num,fio});b.disabled=false;
+  if(!r.ok){showAlert(al,r.errors);return;}
+  G.card=r.data;renderGuest();
+});
+
+/* ---------- shell, login, routing ---------- */
+const NAV=[['home','Сводка'],['catalog','Каталог'],['copies','Экземпляры'],['readers','Читатели'],['desk','Выдача и возврат'],['writeoff','Списание'],['reports','Отчёты'],['journal','Журнал действий']];
+function renderShell(){
+  $('#app').innerHTML='<div class="shell"><aside class="side"><div class="side-top"><button type="button" class="btn sm" data-act="logout" aria-label="Выйти из системы">← Выйти</button><span class="who">'+esc(USER)+'</span></div><a class="brand" href="#home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>LibraryTrack</a>'+
+    '<nav class="nav" aria-label="Разделы">'+NAV.map(n=>'<a href="#'+n[0]+'" data-nav="'+n[0]+'">'+n[1]+'</a>').join('')+'</nav>'+
+    '<div class="side-foot"><div class="sub-line"><a class="linkbtn" href="/api/backup" download>Резервная копия</a></div></div></aside><main id="main"></main></div>';
+}
+function renderLogin(){
+  const sp=[[22,120,34],[16,150,52],[26,96,28],[14,136,44],[20,170,60],[18,110,36],[24,140,48],[15,100,30],[19,160,56],[17,124,40]];
+  $('#app').innerHTML=
+    '<div class="login-wrap"><div class="login">'+
+      '<div class="login-art">'+
+        '<div class="brand" style="color:inherit"><span class="logo" aria-hidden="true">'+
+          '<i style="background:var(--brand-fg)"></i><i style="background:var(--brand-fg)"></i>'+
+          '<i style="background:var(--brand-fg)"></i><i style="background:var(--brand-fg)"></i>'+
+        '</span>LibraryTrack</div>'+
+        '<div><h2>Каждая книга и каждый экземпляр на счету</h2>'+
+        '<p style="margin-top:10px">Каталог, инвентарные номера, читатели и формуляры в одном рабочем месте библиотекаря.</p></div>'+
+        '<div class="shelf" aria-hidden="true">'+sp.map((s,i)=>
+          '<i style="--w:'+s[0]+'px;--h:'+s[1]+'px;--o:'+s[2]+'%"'+(i===7?' class="lean"':'')+'></i>'
+        ).join('')+'</div>'+
+      '</div>'+
+      '<div class="login-form">'+
+        '<h1>Вход</h1>'+
+        '<form novalidate>'+
+          '<div class="form">'+
+            '<div class="field"><label for="lg">Логин</label><input id="lg" autocomplete="username" autofocus></div>'+
+            '<div class="field"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password"></div>'+
+            '<div class="alert bad" role="alert" hidden></div>'+
+            '<button class="btn primary" type="submit">Войти</button>'+
+          '</div>'+
+        '</form>'+
+        '<div class="guest-link">'+
+          '<strong>Войти как гость</strong>'+
+          '<span class="sub-line">Смотрите каталог и свой формуляр без пароля — нужны только ФИО и номер формуляра.</span>'+
+          '<a class="btn" href="#guest">Войти как гость</a>'+
+        '</div>'+
+      '</div>'+
+    '</div></div>';
+
+  const f=$('form',$('#app'));
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const r=await api('POST','/api/login',{login:$('#lg').value.trim(),password:$('#pw').value});
+    if(r.ok){
+      USER=r.data.user;setAuth(true);await refresh();
+      $('#app').innerHTML='';
+      if(!location.hash||/^#(login|guest)/.test(location.hash))location.hash='home';
+      render();
+    } else {
+      showAlert($('.alert',f),r.errors);
+    }
+  };
+}
+function route(){const h=location.hash.replace(/^#/,''),m=h.match(/^reader-(\d+)$/);if(m)return ['reader',+m[1]];return [pages[h]&&h!=='reader'?h:'home'];}
+function render(){
+  if(!authed()){closeModal();if(/^#guest/.test(location.hash))renderGuest();else renderLogin();return;}
+  if(!$('#main'))renderShell();
+  const r=route(),p=pages[r[0]];mem.cur=p;mem.param=r[1];
+  $('#main').innerHTML=p.html(r[1]);
+  $$('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.nav===(r[0]==='reader'?'readers':r[0])));
+  if(p.mount)p.mount(r[1]);
+}
+window.addEventListener('hashchange',()=>{closeModal();render();});
+(async()=>{const me=await api('GET','/api/me');if(me.ok){USER=me.data.user;setAuth(true);await refresh();}render();})();
+})();
+</script>
+
+</body></html>
